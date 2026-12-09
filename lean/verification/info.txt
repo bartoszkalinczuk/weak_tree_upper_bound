@@ -1,0 +1,10 @@
+Verification run of the Lean proof of tree(3) <= 3*2^48 - 8.
+
+Source commit : e6cfb29a0cfdacf9c021bf664c8e6092d79f0095 (Add a paper proving tree(3) <= 3*2^48 - 8, following the Lean proof.)
+Date          : 2026-12-09 16:42 UTC
+Lean          : Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Procedure     : fresh git clone (no build cache), cd lean && lake build; then
+                lake env lean on a file with "import TreeCert / #print axioms tree3_upper / #check @tree3_upper"
+Build result  : exit=0 seconds=563 (101 build steps, see build.log)
+Theorem       : tree3_upper : ∀ (seq : List Tree), Bad 3 seq → seq.length ≤ 3 * 2 ^ 48 - 8
+Axioms        : 61 native_decide axioms plus propext, Classical.choice, Quot.sound; no sorryAx (axioms.log)
