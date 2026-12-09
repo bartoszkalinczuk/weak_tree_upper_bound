@@ -1,0 +1,721 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Emb}{\preceq}
+\newcommand{\nEmb}{\not\preceq}
+\newcommand{\tr}{\operatorname{tree}}
+\newcommand{\V}{\mathrm{V}}
+\newcommand{\Pth}{\mathrm{P}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{The weak tree function at three: $\tr(3)\le 3\cdot 2^{48}-8$}
+\author{}
+\date{}
+
+
+
+\begin{document}
+\begin{abstract}
+Friedman's weak tree function $\tr(n)$ is the length of the longest sequence of rooted unlabelled
+trees $T_1,T_2,\dots$ with $|T_k|\le k+n$ in which no $T_i$ inf-embeds into a later $T_j$.
+Giroux showed $\tr(3)\ge 3\cdot 2^{48}-8$. We prove the matching upper bound
+$\tr(3)\le 3\cdot 2^{48}-8$, so that $\tr(3)=3\cdot 2^{48}-8=844{,}424{,}930{,}131{,}960$.
+The proof reduces every sequence to one of $97$ non-dominated three-tree openings and bounds the
+continuation of each opening by a potential function that decreases by at least one per move.
+The potentials range from a closed form for a single ``plane'' of trees, through order-respecting
+potentials for stacked planes, to maxima over interleavings of chains and, for one opening, a checked
+search over alive sets. Every step is formalised in Lean~4; the finite verifications are carried out
+by the Lean compiler.
+\end{abstract}
+\maketitle
+\tableofcontents
+
+\section{Introduction}
+
+A rooted tree $S$ \emph{inf-embeds} into a rooted tree $T$, written $S\Emb T$, if there is an
+injective map from the vertices of $S$ to those of $T$ that preserves infima (lowest common
+ancestors). Equivalently (and this is the definition we use throughout), $S\Emb T$ if either $S$
+embeds into the subtree of some child of the root of $T$, or the children subtrees of the root of
+$S$ embed, by an injective assignment, into distinct children subtrees of the root of $T$.
+Kruskal's theorem states that $\Emb$ is a well-quasi-order on finite rooted trees, and Friedman
+observed that it yields fast-growing finite functions. For $n\ge1$ let
+\[
+  \tr(n)=\max\{L : \exists\, T_1,\dots,T_L \text{ with } |T_k|\le k+n \text{ and } T_i\nEmb T_j \text{ for all } i<j\}.
+\]
+Such a sequence is called \emph{bad}. Known values are $\tr(1)=2$ and $\tr(2)=5$. Giroux~\cite{giroux}
+constructed a bad sequence of length $3\cdot2^{48}-8$ for $n=3$. The main result of this paper is
+the matching upper bound.
+
+\begin{theorem}\label{thm:main}
+Every bad sequence $T_1,T_2,\dots$ with $|T_k|\le k+3$ has at most $3\cdot 2^{48}-8$ trees.
+Consequently $\tr(3)=3\cdot2^{48}-8$.
+\end{theorem}
+
+The lower bound is Giroux's; we prove the upper bound. The argument has three layers.
+
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Openings} (Section~\ref{sec:openings}). The first three trees of a bad sequence have at most
+$4$, $5$ and $6$ vertices. Up to domination, i.e.\ replacing an opening by one whose set of allowed
+later trees is at least as large, there are $97$ three-tree openings. It suffices to bound the
+continuation of each.
+\item \emph{Families} (Section~\ref{sec:families}). After an opening, the trees still allowed fall into
+finitely many \emph{families}: paths, \emph{rays} (one free parameter), \emph{triangles} or
+\emph{planes} (two parameters $x\ge y$), \emph{quadrants} (two independent parameters) and single
+trees. Within a family the embedding order is the product order of the parameters; between families
+there are monotone ``kill'' relations.
+\item \emph{Potentials} (Sections~\ref{sec:plane}--\ref{sec:last}). For each opening we exhibit a
+relaxed game whose positions dominate the real ones and a potential $\Phi$ on relaxed positions such
+that every legal move lowers $\Phi$ by at least one. Then the remaining length is at most the
+initial value of $\Phi$, which we evaluate.
+\end{enumerate}
+
+The extremal opening is Giroux's: $T_1=(()()())$, $T_2=((()())())$, $T_3=\V(4;1,1)$, after which the
+remaining trees are paths and the trees $\V(s;x,y)$ with $s\le3$ (Section~\ref{sec:giroux}); our
+potential there evaluates exactly to $3\cdot2^{48}-8-3$. Two other openings reach the same value; all
+others give strictly less.
+
+\subsection*{Formalisation}
+All of the argument has been formalised in Lean~4 (version 4.36, without Mathlib); the main
+theorem is \texttt{tree3\_upper} in \texttt{lean/TreeCert/Assembly.lean}. Its axioms are
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} and the axioms introduced by
+\texttt{native\_decide}, which runs finite checks (enumerations, coverage of parameter boxes, initial
+values of potentials, a search for one opening) as compiled code. Throughout the paper, ``checked''
+means checked in this way. We give the mathematical arguments in full and indicate where a finite
+verification replaces a case analysis.
+
+\subsection*{Notation}
+Trees are written as nested parentheses: $()$ is a single vertex and $(t_1\cdots t_k)$ is a root with
+children $t_1,\dots,t_k$. $\Pth(a)$ is the path with $a$ vertices. For $s,x,y\ge1$, $\V(s;x,y)$ is
+the tree consisting of a path of $s$ vertices (the \emph{stem}, rooted at its first vertex) whose last
+vertex has two children carrying paths of $x$ and $y$ vertices (the \emph{legs}); thus
+$|\V(s;x,y)|=s+x+y$, and we normally take $x\ge y$. We write $g_o(Z)=Z+(Z-o)^+$ and, for a list of
+\emph{phases} $o_1,\dots,o_m$, $\operatorname{run}(o_1,\dots,o_m;Z)=g_{o_m}(\cdots g_{o_1}(Z))$.
+Phases are the basic currency of all potentials: a ray whose trees have size $o+x$, $x\ge1$, can be
+played from limit $Z$ for exactly $(Z-o)^+$ moves, after which the limit is $g_o(Z)$.
+
+\section{Openings and the reduction}\label{sec:openings}
+
+Let $T_1,T_2,\dots$ be bad with $|T_k|\le k+3$. Then $|T_1|\le4$, $|T_2|\le5$, $|T_3|\le6$. The set of
+trees allowed after the opening $o=(T_1,T_2,T_3)$ is
+$A(o)=\{T : T_i\nEmb T \text{ for } i\le 3\}$. If $o'$ is another opening with
+$A(o)\subseteq A(o')$ (for instance because each $T'_i\Emb T_i$), then every continuation of $o$ is a
+continuation of $o'$ satisfying the same size bounds, so it suffices to bound $o'$.
+
+\begin{proposition}\label{prop:openings}
+There is a list of $97$ openings such that every opening of a bad sequence with $|T_k|\le k+3$ is
+dominated by one of them.
+\end{proposition}
+
+\begin{proof}
+There are finitely many trees of size at most $6$; the openings are enumerated, and for each the
+domination is witnessed by explicit embeddings (Lean: \texttt{Openings.lean},
+\texttt{opening\_reduction}, checked by \texttt{native\_decide} using a verified decision procedure
+for $\Emb$ and a verified complete enumeration of trees of given size).
+\end{proof}
+
+For each of the $97$ openings $o$ we must show: every sequence $T_4,T_5,\dots$ of trees in $A(o)$ with
+$|T_k|\le k+3$ and $T_i\nEmb T_j$ for $i<j$ has length at most $3\cdot2^{48}-11$. We call such a
+sequence a \emph{continuation} of $o$.
+
+\section{Families, models and potentials}\label{sec:families}
+
+\subsection{Models}
+A \emph{model} of an opening $o$ consists of a finite list of families and a map assigning to every
+$T\in A(o)$ a family index and a point, such that (a) the size of $T$ is determined by its point
+(through the family's offset), and (b) if two trees lie in the same family and their points are
+ordered in the family's order, then the first embeds into the second. The family kinds are:
+\begin{itemize}
+\item a \emph{ray} with offset $o$: points $x\ge1$, size $o+x$, total order;
+\item a \emph{triangle} with offset $o$: points $(x,y)$, $x\ge y\ge1$, size $o+x+y$, product order;
+\item a \emph{quadrant} with offset $o$: points $(a,b)$, $a,b\ge1$, size $o+a+b$, product order;
+\item a \emph{token}: a single point.
+\end{itemize}
+Point (b) is used in the form ``playing a tree kills every tree of its family above it''. Kills
+between different families are additional, explicitly proved embeddings.
+
+\subsection{Relaxed games and potentials}
+A \emph{relaxed position} describes a superset of the alive trees: for each family, a description
+such as ``full'', ``rows $1,\dots,r$'' or ``opened with columns $\le C$ and rows $\le R$ above
+$C_r$'', together with a finite multiset of \emph{tokens} (finitely many trees that are still alive
+but no longer belong to a structured part). Every real move is matched by a relaxed move: the
+structured parts shrink at least as much as the real kills force, and every tree that leaves a
+structured part without being killed becomes a token.
+
+\begin{lemma}[potential lemma]\label{lem:potential}
+Let $\Phi(s,M)$ be defined on relaxed positions $s$ and limits $M$ such that for every real move
+from a position covered by $s$ at limit $M$ there is a relaxed position $s'$ covering the new position
+at limit $M+1$ with $\Phi(s',M+1)+1\le\Phi(s,M)$. Then a continuation starting from a position covered
+by $s$ at limit $M$ has at most $\Phi(s,M)$ further trees.
+\end{lemma}
+
+\begin{proof}
+Induction on the length of the continuation, since $\Phi\ge0$.
+\end{proof}
+
+All potentials below have the form
+\[
+  \Phi(s,M)=\mu\cdot F(s,\,M+c)-M,\qquad c=\#\text{tokens},\quad \mu=\begin{cases}2&\text{paths alive}\\1&\text{otherwise,}\end{cases}
+\]
+where $F(s,N)\ge N$ is a ``final limit'': the limit reached after playing, in some prescribed or
+optimised order, the phases of all structured parts starting from $N$. Playing a token lowers $c$ by
+one and raises $M$ by one, leaving $M+c$ and hence $F$ unchanged, so tokens always satisfy the
+Bellman inequality. The factor $2$ accounts for the paths: they are played last, and from limit $Z$
+the paths can be played $Z$ more times, roughly doubling the limit. That this is legitimate requires
+an argument for every opening (Section~\ref{sec:paths}).
+
+\subsection{Phases}
+\begin{lemma}\label{lem:phases}
+\begin{enumerate}[label=(\alph*)]
+\item $\operatorname{run}(L;Z)$ is monotone in $Z$, and $\operatorname{run}(L;Z)\ge Z$.
+\item (Ascending order is optimal.) If $a\le b$ then $g_b(g_a(Z))\ge g_a(g_b(Z))$; hence among all
+orderings of a multiset of phases the ascending one gives the largest final limit.
+\item (Evenly spaced chains.) For the chain $A,A-d,\dots,A-(n-1)d$ with $A\le Z$ and $(n-1)d\le A$,
+\[\operatorname{run}(A,A-d,\dots,A-(n-1)d;\,Z)+nd=Z+(2^n-1)(Z-A+d).\]
+\item (Doubling.) If every phase $o$ of $L$ satisfies $o+\delta\le N$ then
+\[N+\sum_{o\in L}(N-o)+\delta\, 2^{|L|}\le \operatorname{run}(L;N)+\delta(|L|+1).\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) is immediate. (b): with $Z\ge b$, $g_b(g_a(Z))-g_a(g_b(Z))=b-a\ge0$; the other cases are similar,
+and bubble sort gives the claim. (c) is an induction on $n$: no phase is truncated, and if $Z'$ is the limit after the first phase
+then $Z'-(A-d)+d=2(Z-A+d)$. (d) is proved by induction on $L$ with
+$\delta$ replaced, after the first phase $o$, by $\delta+(N-o)$ at limit $2N-o$; the inductive step
+reduces to $(N-o-\delta)(2^{|L|}-1)\ge0$.
+\end{proof}
+
+\begin{remark}
+We use (c) mostly through the following consequence for chains of quadrant rows (step $d=1$): if
+$s_0+2\le Z-A+n$ then
+$Z+1+n s_0\le\operatorname{run}(A,A-1,\dots,A-n+1;Z)$ (\texttt{quad\_rows\_move}).
+\end{remark}
+
+\section{One plane}\label{sec:plane}
+
+\begin{lemma}[structure after Giroux's first two trees]\label{lem:struct}
+Let $T_1=(()()())$ and $T_2=((()())())$. A tree avoids both iff it is a path $\Pth(a)$ or a tree
+$\V(s;x,y)$. Moreover $\V(s;x,y)\Emb\V(s';x',y')$ iff $s\le s'$, $x\le x'$, $y\le y'$ (for $x\ge y$,
+$x'\ge y'$); $\Pth(a)\Emb\V(s;x,y)$ iff $a\le s+x$; and $\V(s;x,y)\nEmb\Pth(a)$.
+\end{lemma}
+
+\begin{proof}
+Avoiding $T_1$ means every vertex has at most two children. If a branch vertex $v$ had a branch vertex
+$w$ below it, mapping the root of $T_2$ to $v$, its cherry to $w$ and its leaf into the other child
+subtree of $v$ would embed $T_2$. So no branch vertex lies below another; two incomparable branch
+vertices would have a branch vertex as their meet. Hence there is at most one branch vertex. An
+inf-embedding of $\V$ into $\V'$ must send the branch vertex (the meet of the two leaves) to the branch
+vertex, which gives the coordinatewise rule, and a path embeds iff it fits on a longest root--leaf
+path, which has $s+x$ vertices.
+\end{proof}
+
+The trees $\V(s;x,y)$ with fixed $s$ form a triangle of offset $s$, the \emph{plane} $s$. Its
+\emph{row} $y$ is the ray $\{(x,y):x\ge y\}$, whose point $(x,y)$ has size $(s+2y-1)+(x-y+1)$;
+playing row $y$ from limit $Z$ means playing its points from the largest admissible $x$ down to $x=y$,
+a phase with offset $s+2y-1$.
+
+\begin{theorem}[plane theorem]\label{thm:plane}
+In the plane game (points $(x,y)$ with $x\ge y\ge1$, product order, size $x+y$, the $i$-th move of size
+at most $b+i$) the longest bad sequence has length
+\[\lambda(2k)=6\cdot2^{k-1}-2k-3,\qquad \lambda(2k+1)=2^{k+2}-2k-4.\]
+\end{theorem}
+
+\begin{proof}
+\emph{Lower bound.} Play rows from top to bottom, each row from its largest admissible $x$ down to $y$.
+An earlier point has a larger $y$, or the same $y$ and a larger $x$, so the sequence is bad.
+
+\emph{Upper bound.} Let $\mathrm{Strip}(r)$ be the rows $1,\dots,r$ and
+$G(r,N)=(2^r-1)(N-2r+3)-2r$. A position (alive down-set $D$, next limit $M$) is \emph{covered} by
+$(r,c)$ if $D$ is contained in $\mathrm{Strip}(r)$ together with $c$ further points and $N:=M+c\ge2r$.
+We claim the remaining length is at most $\Phi(r,c,M)=c+G(r,M+c)$. A token move gives equality. A move
+$(x,y)$ in the strip, $y\le r$, $x+y\le M$, leaves rows $y,\dots,r$ with $x'<x$ as tokens, so the new
+position is covered by $(y-1,c+K')$ with $K'=\sum_{y'=y}^{r}(x-y')^+$. Since $\Phi$ increases with $c$
+and $K'$ increases with $x$ we may take $x=N-y$. Put $n=r-y+1$ and $d=N-2r\ge0$; then
+$K=nd+\tfrac32n(n-1)$. The identity $G(r,N)=Q+G(y-1,N+Q)$ with $Q=(2^n-1)(d+3)-2n$ and the slope
+$2^{y-1}-1$ of $G(y-1,\cdot)$ reduce the Bellman inequality to $Q\ge1+K$, i.e.
+\[(2^n-1-n)\,d+h(n)\ge0,\qquad h(n)=3\cdot2^n-4-2n-\tfrac32n(n-1),\]
+which holds because $h(1)=0$ and $h(n+1)-h(n)=3\cdot2^n-2-3n\ge1$. From the full plane a first move
+$(x,y)$ leaves a position covered by $(y-1,T(x-y))$ at limit $b+1$, where $T$ denotes triangular
+numbers; with $e=x-y$ the resulting bound $F(e)=2^{(b-e)/2-1}(T(e)+e+6)-b-3$ is maximised at
+$e\equiv b\pmod 2$ because $2h_2(e)-h_2(e+2)=(e^2-e+2)/2>0$ for $h_2(e)=T(e)+e+6$, and its maximum is
+$\lambda(b)$.
+\end{proof}
+
+In particular a full plane entered at limit $Z$ behaves like a strip of its playable height
+$\lfloor (Z-s)/2\rfloor$: its rows form the evenly spaced chain of phases
+$s+2r-1,\,s+2r-3,\dots,s+1$, and the strip potential is the run of this chain.
+
+\section{The main line}\label{sec:giroux}
+
+\begin{theorem}\label{thm:mainline}
+After $T_1=(()()())$, $T_2=((()())())$, $T_3=\V(4;1,1)$ every continuation has at most
+$3\cdot2^{48}-11$ trees.
+\end{theorem}
+
+After $\V(4;1,1)$ the alive trees are the paths and the planes $s=1,2,3$. A relaxed position consists
+of strip heights $r_1\ge r_2\ge r_3$ (each a number or ``full''), a flag saying whether the paths are
+alive, and $c$ tokens. The final limit $F$ is that of the \emph{plane-ordered strategy}: planes $3,2,1$
+in turn, each row by row from the top, then the paths. Thus
+\[F(N)=\mu\cdot\operatorname{run}(\text{rows of plane 1};\ \operatorname{run}(\text{rows of plane 2};\ \operatorname{run}(\text{rows of plane 3};N))).\]
+A move $(x,y)$ in plane $s$ kills, by Lemma~\ref{lem:struct}, all points of rows $\ge y$ of planes
+$t\ge s$ with first coordinate $\ge x$; the remaining points of those rows become tokens and the strips
+of planes $t\ge s$ are cut to height $y-1$. A path move $\Pth(a)$ makes everything finite.
+
+\begin{lemma}[merging destroyed rows]\label{lem:merge}
+Let the phases of a strategy be grouped into consecutive blocks $D_1K_1,\dots,D_mK_m$ such that every
+phase of $K_i$ is at most every phase of $D_j$ for $i<j$. If
+$N+E\le\operatorname{run}(D_1\cdots D_m;N)$ then
+$\operatorname{run}(K_1\cdots K_m;N+E)\le\operatorname{run}(D_1K_1\cdots D_mK_m;N)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:phases}(b) moving each $D_j$ in front of the smaller phases $K_i$, $i<j$, can only
+decrease the final limit; then monotonicity applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mainline}]
+Tokens and the rule for paths are treated as in Section~\ref{sec:families}. For a move $(x,y)$ in plane
+$s$ the destroyed rows are the rows $\ge y$ of the planes $t\ge s$; their phases are at least
+$t+2y-1\ge 2y$, while the kept rows of higher planes have phases at most $t+2(y-1)-1$, and the kept rows
+of plane $s$ come later. Lemma~\ref{lem:merge} therefore reduces the Bellman inequality to the
+\emph{gain inequality}
+\[N+1+K\le\operatorname{run}(\text{destroyed rows};N),\]
+where $K$ is the number of tokens created. If all affected planes are strips (Case~A), write the
+destroyed rows in strategy order as $p=1,\dots,m$, let $o_p$ be the phase and $\tau_p$ the tokens of row
+$p$. Each destroyed row satisfies $N-o_p\ge\tau_p+e_p$ with $e_p\ge -1-(i_p-y)$ depending only on the
+row's index $i_p$, and by the doubling lemma (Lemma~\ref{lem:phases}(d))
+$\operatorname{run}\ge N+\sum_p(N-o_p)+2^m-m-1$. The cases $m\le3$ are checked directly and $m\ge4$
+follows from $2^m\ge2+2m+m(m-1)/2$. If the plane $s$ itself is full (Case~B), let $A=N-s-2y$; using
+$\lambda(A+2)\ge1+T(A)$ and $\lambda(w+2)\ge2\lambda(w)+1$ the destroyed part of plane $s$ alone gains
+$2^{\lfloor\beta/2\rfloor-B}(1+T(A))$, where $\beta$ counts the higher planes' moves and $B$ their kept
+rows, while every other plane costs at most $T(A)$ tokens. For $N\ge13$ this suffices; for $N\le12$ the
+finitely many configurations are checked (Lean: \texttt{caseBsmall}).
+
+For a path move $\Pth(a)$ the potential drops from $2F-M$ to the number of survivors. A plane-$t$ tree
+with first coordinate $x$ contains $\Pth(t+x)$, so the survivors of a strip are its points with
+$t+x<a\le N$; per strip, twice the strip's gain minus its survivors equals
+$(2^{r+1}-2-r)d+c(r)$ with $c(r)\ge0$, and for a full plane $2\lambda(L)\ge T(L-1)$.
+
+The initial relaxed position is (full, full, full, paths, $c=0$) at limit $M=7$, and
+$\Phi=2F(7)-7$ evaluates exactly to $3\cdot2^{48}-11$ (Lean: \texttt{MainLine.lean},
+\texttt{bound13}).
+\end{proof}
+
+The bound is attained by the plane-ordered sequence, so this opening alone gives the value of
+$\tr(3)$. It remains to show that no other opening does better.
+
+Two further third trees after $T_1,T_2$ are immediate. After $T_3=\Pth(6)$ only the trees $\V(s;x,y)$
+with $s+x<6$ and shorter paths remain, finitely many tokens; after $T_3=\V(1;4,1)$ the remaining
+families are rays and tokens. The generic multiset potential of Section~\ref{sec:skeleton} gives totals
+at most $72$ and $716$ respectively (Lean: \texttt{Giroux.lean}).
+
+\section{Paths played last}\label{sec:paths}
+
+Every potential above doubles the final limit for the paths, as if they were played after everything
+else. This is justified by a \emph{path lemma}: a path move destroys almost everything.
+
+\begin{lemma}[path lemma]\label{lem:path}
+In every model used below, each non-path tree whose family point has first coordinate $a$ contains the
+path $\Pth(a+\delta)$ for a constant $\delta\ge1$ depending only on the family. Consequently after a
+move $\Pth(v)$ only finitely many trees of each family survive, namely those with first coordinate
+less than $v-\delta$, and these are listed as tokens.
+\end{lemma}
+
+For the potential $\Phi=2F-M$ a path move must satisfy
+$\#\text{survivors}+1\le 2F(N)-M-(\text{new tokens})$, i.e.\ it suffices that twice the gain $F(N)-N$
+covers the survivors. Since the structured parts are played in sequence, $F(N)-N$ is at least the sum
+of their individual gains, and it suffices that each family's survivors are at most twice its gain:
+\begin{itemize}
+\item a ray of offset $o$ has gain $N-o$ and at most $v-\delta-1\le N-1-\delta$ survivors;
+\item a strip of $r$ rows, by a closed-form comparison $2Q-\text{survivors}=(2^{r+1}-2-r)d+c(r)\ge0$;
+\item a full triangle entered at $Z\ge7$, by $2\lambda(L)\ge T(L-1)$;
+\item an untouched quadrant, by opening it at its first row and using the chain bound
+\[\operatorname{run}(A,\dots,A-n+1;Z)-Z\ge\textstyle\sum_{j<n}(Z-A+j);\]
+\item an opened quadrant, row by row and column by column in the same way.
+\end{itemize}
+
+The four openings $(()()())\,(((())()))\,(((()()))())$, $(()()())\,(((())()))\,((()())(()))$ and the
+two Giroux openings with $T_3=\V(1;3,2)$, $\V(2;3,1)$ are settled directly with this argument. Their
+remaining families are the paths, a plane, rays and (for $\V(1;3,2)$) one quadrant, and the potential
+$2V-M$, where $V$ is the final limit with all non-path families played in ascending phase order, has
+initial value at most $1.7\cdot10^8$ in each case (for the first two openings $1.7\cdot10^8$ and
+$3.9\cdot10^7$).
+
+\begin{remark}
+For the first two openings an earlier, non-formal computation had treated the plane $\V(1;x,y)$,
+which remains fully allowed, as finitely many trees. Treating it as an independent family played
+before the paths is too generous ($1.3\cdot10^{16}$): the paths must be played last.
+\end{remark}
+
+\section{Generic openings: skeletons}\label{sec:skeleton}
+
+All but $57$ of the openings begin with $T_1=(()()())$, so every later tree has maximum out-degree
+two. Contracting maximal unary chains of such a tree gives a binary \emph{skeleton} with a chain length
+at each vertex; we choose a canonical representative (larger subtree first, equal subtrees ordered by
+their chains), so that every tree is equivalent to the tree built from its skeleton and chain vector.
+
+\begin{lemma}[stretching]\label{lem:stretch}
+For a fixed skeleton, lengthening chains gives an embedding: if $k\le k'$ coordinatewise then
+$\operatorname{build}(s,k)\Emb\operatorname{build}(s,k')$.
+\end{lemma}
+
+\begin{lemma}[finitely many skeletons]\label{lem:skel}
+Every skeleton with at least $L$ leaves contains a skeleton with exactly $L$ leaves. Hence if every
+tree built from an $L$-leaf skeleton is forbidden by the opening, only skeletons with fewer than $L$
+leaves occur.
+\end{lemma}
+
+By Lemma~\ref{lem:stretch}, whether $\operatorname{build}(s,k)$ is allowed depends only on $k$ capped at
+a constant $C$ (we use $C=6$): if the capped vector is allowed so is every vector with the same caps,
+and the forbidden capped vectors form an up-set. A checked enumeration (with $L=7$) lists all allowed
+capped vectors and covers them by \emph{boxes}: a box fixes some chain lengths and leaves at most two
+free. A box with no free chain is a token; one free chain is a ray; two free chains are a quadrant,
+or a triangle when they are the two legs of a cherry (whose order is fixed by the canonical form).
+This yields a model in the sense of Section~\ref{sec:families}, with sizes and the order condition
+holding generically.
+
+\begin{theorem}[skeleton theorem]\label{thm:skeleton}
+For an opening starting with $(()()())$, if the checked enumeration succeeds, every family is a token,
+ray, quadrant or triangle, at most one family is an untouched triangle or quadrant, and the
+multiset potential (all phases of all families in ascending order, then the paths) has initial value
+at most $3\cdot2^{48}-11$, then the opening satisfies the bound.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:phases}(b) the ascending order of a multiset of phases is optimal, so removing the
+destroyed phases of any family first and then comparing (as in Lemma~\ref{lem:merge}) reduces every
+move to a per-family inequality: for a triangle strip and a full triangle the plane theorem, for
+quadrant rows and columns the chain bound of Section~\ref{sec:families}, for a ray $N-o\ge x$. Paths
+are handled by Lemma~\ref{lem:path}.
+\end{proof}
+
+This settles $24$ openings, with initial values between $20$ and $1.8\cdot10^{14}$.
+
+\section{Openings whose first tree is not $(()()())$}\label{sec:wide}
+
+If $T_1\ne(()()())$, then after domination $T_1$ is one of $((()()))=\V(2;1,1)$, $(((())))=\Pth(4)$
+and $((())())=\V(1;2,1)$, and each excludes a simple shape.
+
+\begin{lemma}\label{lem:wide}
+\begin{enumerate}[label=(\alph*)]
+\item A tree avoiding $\V(2;1,1)$ branches only at its root: it is a \emph{spider}, determined by the
+multiset of its leg lengths.
+\item A tree avoiding $\Pth(4)$ has height at most two: it is determined by the multiset of the numbers
+of leaves of the root's children.
+\item A tree avoiding $\V(1;2,1)$ is a path or a \emph{broom} $B(s,k)$: a stem of $s$ vertices whose last
+vertex carries $k\ge2$ leaves.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) A branch vertex with an ancestor would receive $\V(2;1,1)$: the root goes to the ancestor and the
+cherry to the branch vertex. (b) No root--leaf path may have four vertices. (c) A vertex with two
+children of which one is not a leaf receives $\V(1;2,1)$; hence every branch vertex has only leaf
+children, and there is at most one branch vertex.
+\end{proof}
+
+\emph{Coordinates.} For spiders, record the legs longer than a threshold $B$ in decreasing order and the
+counts $c_j=\#\{\text{legs of length}\ge j\}$ for $j\le B$; for height-two trees, likewise with the numbers
+of leaves of the root's children; for brooms, $(s,k)$. Coordinatewise comparison of these vectors
+implies embedding: the root is sent to the root and legs (children) are matched injectively, and Hall's
+condition for that matching is exactly the comparison of the cumulative counts. The size is a constant
+plus the sum of the coordinates. Removing a long leg (child) keeps a tree allowed, so the possible
+numbers of long legs form an initial segment, and membership in $A(o)$ depends only on coordinates
+capped at $7$, since the opening trees have at most six vertices. Hence the allowed trees split into
+finitely many slices, each a triangle, a quadrant, a ray or a finite set, and the second tree of the
+opening restricts them further. For instance, for $T_1=\V(1;2,1)$ each second tree leaves at most three
+rays of brooms and the paths, and the third tree is not needed.
+
+These are models in the sense of Section~\ref{sec:families}, with kills between families dropped and
+the paths treated as a ray; the multiset potential of Theorem~\ref{thm:skeleton} applies. Its initial
+values are checked to be below $3\cdot2^{48}-11$ (Lean: \texttt{Brooms.lean}, \texttt{Height2.lean},
+\texttt{Spider.lean}, \texttt{Pyramid.lean}, \texttt{Pyr3.lean}); the same potential computed for the
+slice models in Python is at most $192{,}538$, and exhaustive search shows that the true maximum over
+these $57$ openings is $184$.
+
+\section{Planes with rays and killer tokens}\label{sec:rays}
+
+Several openings leave Giroux's planes together with extra rays. We use the plane inequality of
+Section~\ref{sec:giroux} as a black box:
+for every limit $Z$ and every move $(x,y)$ in plane $s$ with $y\le x\le Z-s-y$,
+\begin{equation}\label{eq:PB}
+F(\mathbf r,Z)\ge F(\mathbf r',Z+1+K(\mathbf r,x,y)),
+\end{equation}
+where $\mathbf r'$ are the cut strips and $K$ is increasing in $x$.
+
+\subsection{A leading ray}
+For $T_3=\V(3;2,1)$ the remaining trees are planes $1,2$, the ray $\V(s;1,1)$ with $s\ge3$, and the
+paths; the ray is killed only by $\V(1;1,1)$, $\V(2;1,1)$ and by paths. The potential plays the ray first
+(phase $2$, so $R=2N-3$), then the planes. The same scheme with a strip of up to three rows in front of
+plane~$1$ settles the opening $(()()())\,(((()())))\,((((()))()))$, whose higher family is a three-row
+strip of rays of offsets $4,5,6$; a plane-$1$ move in rows $1$ or $2$ also kills the whole strip, and in
+rows $\ge3$ the strip's phases are at most the destroyed plane rows' phases, so Lemma~\ref{lem:merge}
+applies. Both initial values are checked to be below the bound (the same potentials evaluated in
+Python give $1.3\cdot10^{10}$ and $1.4\cdot10^{14}$).
+
+A variant handles $(()()())\,(((()())))\,((()())(()))$: its families map onto Giroux's three planes,
+except that paths kill the third plane one vertex later; the plane-ordered potential still evaluates to
+$3\cdot2^{48}-11$.
+
+\subsection{The tie}
+For $(()()())\,(((()())))\,(((())())())$ the remaining families are planes $1,2$, the ray $R(a)$ of
+offset $4$, one token, and the paths. The trees $\V(1;1,1)$, $\V(1;2,1)$ and $\V(2;1,1)$ embed into every
+ray tree; we call them \emph{killers}. The potential plays the ray first and counts killer tokens only
+after it:
+\[F(N)=\mu\cdot\operatorname{run}(\text{planes }2,1;\ Z),\qquad Z=(2N-4)+k,\]
+where $k$ is the number of killer tokens and the ray, when dead, is replaced by $Z=N+k$.
+
+\begin{proposition}\label{prop:tie}
+This potential satisfies the Bellman inequality, and its initial value is exactly $3\cdot2^{48}-11$.
+\end{proposition}
+
+\begin{proof}
+Token, killer-token and ray moves are immediate ($N+k\le2N-4+k$ and $a+4\le N$). A killer plane move
+kills the ray; the plane inequality at limit $Z$ with the real move suffices since $N\le2N-4$. For any
+other plane move $(x,y)$ in plane $k\in\{1,2\}$ we apply the gain inequality at the doubled limit $Z$
+with the hypothetical move $x'=Z-k-y$. With $A=x-y$ and $A'=x'-y$ we have $A'\ge2A+2y+k-4$, and the
+per-row comparisons
+\[
+2\,\mathrm{tok}(A,n)\le\mathrm{tok}(A',n)+\epsilon,\qquad \epsilon\in\{-1,0,1\},
+\]
+(three cases according to $2A+1\le A'$, $2A\le A'$, $2A\le A'+1$) give
+$1+2K\le K'+\kappa$, where $K'$ are the hypothetical tokens and $\kappa$ the killers created. The
+first one or two points of row~$1$ are exactly the killers, so the ordinary tokens are counted twice
+(they enter $Z$ through $2N$) and the killers once. Path moves are paid for as in Lemma~\ref{lem:path}.
+The initial position (full, full, ray, paths, one token) at $M=7$ evaluates to
+$2F(8)-7=3\cdot2^{48}-11$.
+\end{proof}
+
+The bound is attained, by a line that plays the ray first; so the tie opening also gives
+$\tr(3)$.
+
+\section{Quadrants and schedule potentials}\label{sec:quadrants}
+
+\subsection{Quadrant positions}
+A quadrant $Q=\{(a,b):a,b\ge1\}$ of offset $o$ is either \emph{unopened} or \emph{opened}
+$(C,C_r,R)$ with $C\le C_r$: the columns $a\le C$ (all $b$) and the rows $b\le R$ over $a>C_r$ are
+alive, everything else alive in $Q$ is a token. A first move $(a_0,b_0)$ opens
+$(a_0-1,a_0-1,b_0-1)$ without tokens. A row move $(a,b)$ ($a>C_r$, $b\le R$) sets $R=b-1$ and turns
+the points of rows $b,\dots,R$ with $C_r<a'<a$ into $(R-b+1)(a-C_r-1)$ tokens. A column move $(a,b)$
+($a\le C$) sets $C=a-1$, $R=\min(R,b-1)$ and creates $(C-a+1)(b-1)$ tokens. Row $b$ is a phase of
+offset $b+o+C_r$ and column $a$ a phase of offset $a+o$; both form evenly spaced chains, played top
+first. We keep the invariant $R+o+C_r+1\le N$, $C+o+1\le N$.
+
+\subsection{Schedule potentials}
+The \emph{schedule potential} replaces the fixed order of Section~\ref{sec:giroux} by the best
+interleaving: $F(s,N)$ is the maximum, over all ways of playing the chains of $s$ (each top first,
+in any interleaving), of the final limit, where an unopened quadrant may be opened at any moment
+by an \emph{open step} $Z\mapsto Z+1$ with any $(a_0,b_0)$, $a_0+b_0+o\le Z$, and a full plane takes its
+height when first entered. $F$ is defined by recursion on the state and is monotone in $N$.
+
+\begin{lemma}[schedule merge]\label{lem:schedmerge}
+If a move removes the top parts of some chains, whose phases played first from $N$ reach at least
+$N+1+K$, and leaves the other chains unchanged while creating $K$ tokens, then the move satisfies the
+Bellman inequality.
+\end{lemma}
+
+\begin{proof}
+For any schedule $\sigma'$ after the move, ``removed steps, then $\sigma'$'' is a schedule before
+it, so $F_{\mathrm{pre}}(N)\ge F_{\mathrm{post}}(N+1+K)$ by monotonicity.
+\end{proof}
+
+For quadrant row and column moves the removed steps reach at least $N+1+n s_0$ by the chain bound
+(Section~\ref{sec:families}); open moves are matched by the open step with the same choice; plane
+moves by the plane theorem; path moves by Lemma~\ref{lem:path}.
+
+\subsection{Plane and quadrant: $T_3=\V(2;2,2)$}
+The remaining families are plane $1$, the quadrant $\{\V(s;x,1)\}$ and the paths. Taking the quadrant
+with coordinates $(s,x)$ and offset $1$ (including virtual points $s=1$, which only enlarges the
+relaxation) the schedule potential over plane-$1$ rows and the quadrant's chains, evaluated by a
+recursion of about $2\cdot10^6$ calls, has initial value $8{,}796{,}093{,}022{,}197$.
+
+\subsection{Two quadrants: $(()()())\,((())(()))\,T_3$}
+For the three third trees
+\[T_3\in\{(((())())()),\ (((()()))()),\ (((()())()))\}\]
+the remaining families are the paths and two quadrants: $Y$ of offset $1$, consisting of the trees $\V(a;b,1)$, and $C$ of offset
+$3$ (five-chain trees whose shape depends on $T_3$; for $T_3=(((()())()))$ both coordinate pairs are
+swapped). The first move $(a_0,b_0)$ of $Y$ kills every tree of $C$ with $u\ge a_0$ and $w\ge b_0-1$:
+\[\V(a_0;b_0,1)\Emb C(u,w)\qquad(a_0\le u,\ b_0\le w+1),\]
+by mapping the branch vertex of $\V$ to the upper branch vertex of $C$ and its long leg into the subtree
+containing a path of $w+1$ vertices. Without this cut the schedule potential is unbounded in practice
+(the $C$ quadrant would be played after $Y$ at an enormous limit). With it, the open step of $Y$ applies
+the cut to the current state of $C$ and adds the cut-off trees as tokens:
+\begin{multline*}
+\operatorname{cut}((C,C_r,R),a_0,x_0)=\bigl((\min(C,a_0-1),\,C_r,\,\min(R,x_0-1)),\\
+(C-a_0+1)(x_0-1)+(R-x_0+1)(a_0-1-C_r)\bigr).
+\end{multline*}
+The real first move of $Y$ is matched by this step exactly. For path moves twice the gain covers the
+survivors (for $C$ the invariant $R+3+C_r+1\le N$ provides the slack needed by the last row). The
+initial value is $F=1{,}245{,}184$, giving a total at most $2{,}490{,}364$.
+
+\section{The last opening}\label{sec:last}
+
+The opening $(()()())\,(((()())))\,(((())(())))$ leaves five families:
+\begin{itemize}
+\item the paths;
+\item plane $1$, $\V(1;x,y)$;
+\item the ray $R(x)=\V(2;x,1)$, offset $3$;
+\item the quadrant $F_3(p,y)$: a root with a leg of $y$ vertices and a child branching into legs of $p$
+and $1$ vertices, offset $3$;
+\item the triangle $F_4(p,r)$, $p\ge r$: a root with two children branching into $(p,1)$ and $(r,1)$,
+offset $5$.
+\end{itemize}
+The kills are monotone: plane $1$ kills $F_3$, $F_4$ and the ray; $F_3$ and the ray kill $F_4$; the
+ray kills $F_3$. Explicitly (all with the obvious embeddings):
+\begin{align*}
+F_3(p,y)\Emb F_3(p',y') &\iff p\le p',\ y\le y';\\
+F_3(p_0,y_0)\Emb F_4(p,r) &\text{ if } (p_0\le p\wedge y_0\le r+1)\vee(p_0\le r\wedge y_0\le p+1);\\
+R(x)\Emb F_3(p,y),\,F_4(p,r) &\text{ if } x\le p;\\
+\V(1;x,y)\Emb F_3(p,y') &\text{ if } (x\le p+1\wedge y\le y')\vee(y\le p+1\wedge x\le y');\\
+\V(1;x,y)\Emb F_4(p,r) &\text{ if } x\le p+1,\ y\le r+1;\qquad \V(1;x,1)\Emb R(x') \text{ if } x\le x'.
+\end{align*}
+No order-respecting potential of the earlier kinds is small enough here: if $F_3$ is entered one step
+too late the bound already exceeds $3\cdot2^{48}$. We split the game at plane~$1$'s first move.
+
+\subsection{Stage B: after plane 1's first move}
+After a first plane-$1$ move $(x_0,y_0)$ all higher families are \emph{strips} below $y_0$:
+\begin{itemize}
+\item $F_3$ rows $y\le a$ (all $p$), phase $y+3$;
+\item $F_3$ columns $p\le b$ (all $y$), phase $p+3$;
+\item $F_4$ rows $r\le f$, phase $2r+4$;
+\item the ray if alive, phase $3$;
+\item plane-$1$ rows $y\le r_1$, phase $2y$;
+\end{itemize}
+with $a\le r_1$, $b,f<r_1$ (or $0$), and $N\ge 2r_1+4$. The potential is
+\[\Phi_B=\mu\cdot\operatorname{run}\bigl(\text{plane-1 rows};\ \sigma^*(N)\bigr)-M,\]
+where $\sigma^*(N)$ is the best interleaving of the four higher chains.
+
+\begin{proposition}\label{prop:stageB}
+$\Phi_B$ satisfies the Bellman inequality on all positions satisfying the invariants.
+\end{proposition}
+
+\begin{proof}
+\emph{Strip moves.} A move inside one strip removes a top part of that chain; the chain bound
+(quadrant rows and columns), the plane theorem (offset-$5$ triangle rows for $F_4$) and $N-3\ge x$ (the
+ray) give the gain, and Lemma~\ref{lem:schedmerge} concludes.
+
+\emph{Plane-1 moves.} A move $(x,y)$ destroys the plane rows $y,\dots,r_1$ and every higher row of
+index $\ge y$ (the index of an $F_3$ row is $y$, of an $F_3$ column $p+1$, of an $F_4$ row $r+1$, of the
+ray $1$). The kept higher phases are at most $2y$, the destroyed plane phases at least $2y$, so by the
+exchange argument of Lemma~\ref{lem:merge} (playing the destroyed plane rows after the kept higher
+part only helps) it suffices that the destroyed rows, played first, reach $N+1+K$. With $k=r_1-y+1$
+plane rows, $n_A,n_B,n_F$ destroyed higher rows and $n_R\in\{0,1\}$ for the ray, per-row comparisons
+(using $x\le N-1-y$) bound the tokens of each row by $N-o$ plus a deficit growing linearly with the
+row's distance from $y$; summing,
+\[\sum_p (N-o_p)\ \ge\ K+k-T'(k)-T'(n_A)-T'(n_B)-T'(n_F)-n_B\delta-n_F(1+\delta),\]
+where $T'(n)=n(n-1)/2$ and $\delta=[y=1]$. The doubling lemma adds $2^m-m-1$ with
+$m=k+n_A+n_B+n_F+n_R$, and the required inequality
+\[2^m+k\ \ge\ m+2+T'(k)+T'(n_A)+T'(n_B)+T'(n_F)+n_B\delta+n_F(1+\delta)\]
+holds for $n_A\le k$, $n_B+\delta\le k$, $n_F+\delta\le k$: for $k\le8$ by a finite check and for
+$k\ge9$ from $2^k\ge2k^2+5k+3$.
+
+\emph{Path moves.} All survivors become tokens; in the same way
+$2\sum_p(N-o_p)+2(2^m-m-1)$ covers them, using
+$2m+2+T'(a)+T'(b)+T'(f)+f+T'(r_1)\le 2\cdot2^m$ (finite check for $r_1\le8$, growth beyond).
+\end{proof}
+
+\subsection{Stage A: before plane 1's first move}
+Before plane $1$ or a path is played, the sequence consists of trees of $F_3$, $F_4$ and the ray. An
+alive set of these is described exactly by a \emph{profile}: $F_3$ row $y$ is alive for $p<B[y]$,
+$F_4$ row $r$ (in sorted coordinates) for $p<D[r]$, and the ray for $x<E$, with $\infty$ allowed and
+rows beyond $72$ sharing the last entry. Killed sets are up-sets, so playing a tree updates a profile
+by taking minima on up-closed ranges of rows.
+
+\begin{proposition}\label{prop:stageA}
+Starting from the full profile at limit $7$, consider the levels $L_0,L_1,\dots$, where $L_{j+1}$
+consists of all profiles obtained from profiles of $L_j$ by one legal move at limit $j+7$, and where
+two profiles with the same $F_3$ row vector $B$ and the same ray bound $E$ are merged by taking the
+coordinatewise maximum of their $F_4$ vectors. Then $L_{59}=\emptyset$, and every level has at most
+about $3300$ profiles.
+\end{proposition}
+
+Merging is sound: the merged profile contains both alive sets, and successors of a smaller profile lie
+in successors of a larger one. A coarser merge (by the numbers of full rows and columns only) never
+empties, because unions of positions keep columns of $F_3$ alive. The levels are produced by an
+unverified generator; the check verifies, for every profile of every level and every legal move, that
+the resulting profile lies below a profile of the next level, and that the last level is empty.
+Hence a continuation of this opening contains at most $58$ trees before plane $1$ or a path.
+
+\subsection{Combining the stages}
+Suppose the first non-stage-A tree is played at index $3+j$ from a position covered by the profile
+$P\in L_j$.
+\begin{itemize}
+\item If it is a path $\Pth(q)$, at most $q\le j+7$, every alive tree has depth less than $q$ and the
+remaining trees are at most $20{,}000$.
+\item If it is the plane-$1$ tree $\V(1;x,y)$, then every alive tree after it is covered by the stage-B
+position obtained from $P$ with the largest admissible leg $x_0=j+6-y\ge x$. Its survivors contain
+those of the real move, since $\V(1;x,y)\Emb\V(1;x_0,y)$. The strips are the full rows and columns of
+$P$ below $y$, and all other alive trees are tokens. Since $P$ is monotone, only finitely many trees
+are tokens.
+\end{itemize}
+The total is then at most $(j+1)+\Phi_B$, and $\Phi_B$ is bounded above by replacing the best
+interleaving by the ascending order of all higher phases (Lemma~\ref{lem:phases}(b)). Evaluating this
+for every level, every profile and every $y$ (a checked computation) shows that the total stays below
+$3\cdot2^{48}-8$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+By Proposition~\ref{prop:openings} it suffices to bound the continuations of the $97$ openings. They
+are covered as follows:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+openings & argument & largest total\\
+\midrule
+57 with $T_1\ne(()()())$ & Section~\ref{sec:wide} & $<3\cdot2^{48}-8$\\
+24 generic & Theorem~\ref{thm:skeleton} & $1.8\cdot10^{14}$\\
+4 paths-last & Section~\ref{sec:paths} & $1.7\cdot10^{8}$\\
+main line & Theorem~\ref{thm:mainline} & $3\cdot2^{48}-8$\\
+tie & Proposition~\ref{prop:tie} & $3\cdot2^{48}-8$\\
+3 further plane openings & Section~\ref{sec:rays} & $3\cdot2^{48}-8$\\
+$T_3=\V(1;4,1)$, $\Pth(6)$ & Section~\ref{sec:giroux} & $716$\\
+plane and quadrant & Section~\ref{sec:quadrants} & $8.8\cdot10^{12}$\\
+3 two-quadrant openings & Section~\ref{sec:quadrants} & $2.5\cdot10^{6}$\\
+last opening & Section~\ref{sec:last} & $<3\cdot2^{48}-8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In every case the total is at most $3\cdot2^{48}-8$. \qed
+
+\appendix
+\section{The Lean formalisation}
+\begin{sloppypar}
+The development \texttt{lean/TreeCert} defines rooted trees and $\Emb$ by the recursive
+characterisation of the introduction, proves a decision procedure and a complete enumeration, and
+states the main theorem as
+\begin{center}
+\begin{tabular}{l}
+\texttt{theorem tree3\_upper (seq : List Tree) (h : Bad 3 seq) :}\\
+\texttt{\ \ \ \ seq.length <= 3 * 2\^{}48 - 8}
+\end{tabular}
+\end{center}
+The per-opening files are: \texttt{Brooms}, \texttt{Height2}, \texttt{Spider}, \texttt{Pyramid},
+\texttt{Pyr3} (wide openings); \texttt{Skel}, \texttt{SkelCheck}, \texttt{SkelModel} (skeleton theorem);
+\texttt{PathKill}, \texttt{PathSkel} (paths last); \texttt{MultiPlane}, \texttt{MainLine},
+\texttt{PlaneGame}, \texttt{Op12}, \texttt{Op17}, \texttt{Op19} (planes); \texttt{Op15} (tie);
+\texttt{SchedQ}, \texttt{Op11} (plane and quadrant); \texttt{SchedYC}, \texttt{GameYC}, \texttt{OpYC}
+(two quadrants); \texttt{Op20Model}, \texttt{Sched4}, \texttt{Op20Arith}, \texttt{Op20B},
+\texttt{Op20A}, \texttt{Op20Check}, \texttt{Op20Sound}, \texttt{Op20} (last opening);
+\texttt{Assembly} (the assembly). A cold build takes about ten minutes, most of it the stage-A check.
+\end{sloppypar}
+
+\begin{thebibliography}{9}
+\bibitem{giroux} Giroux, arXiv:2601.19658.
+\bibitem{friedman} H.~Friedman, \emph{Long finite sequences}, J.\ Combin.\ Theory Ser.\ A \textbf{95}
+(2001), 102--144.
+\bibitem{kruskal} J.~B.~Kruskal, \emph{Well-quasi-ordering, the tree theorem, and V\'azsonyi's
+conjecture}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{95} (1960), 210--225.
+\end{thebibliography}
+
+\end{document}
