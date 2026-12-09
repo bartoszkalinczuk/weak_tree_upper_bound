@@ -1,0 +1,4 @@
+cupy-cuda12x[ctk]==14.2.0
+numpy
+pytest
+sympy==1.14.0

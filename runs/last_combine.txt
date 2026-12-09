@@ -1,0 +1,8 @@
+level 0: 1 positions, worst total so far 1,128
+level 1: 9 positions, worst total so far 2,152
+level 2: 77 positions, worst total so far 17,112
+level 3: 479 positions, worst total so far 21,208
+level 4: 2180 positions, worst total so far 117,464
+level 5: 7293 positions, worst total so far 133,848
+level 6: 20416 positions, worst total so far 873,848
+level 7: 406477 positions, worst total so far 1,070,456

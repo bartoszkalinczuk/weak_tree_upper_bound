@@ -1,0 +1,34 @@
+lam(2) = 1
+lam(3) = 2
+lam(4) = 5
+lam(5) = 8
+lam(6) = 15
+lam(7) = 22
+lam(8) = 37
+lam(9) = 52
+lam(10) = 83
+lam(11) = 114
+lam(12) = 177
+lam(13) = 240
+Traceback (most recent call last):
+  File "experiments/vgame_exact.py", line 37, in <module>
+    L, seq = exact(legs_universe, b, 400)
+  File "experiments/vgame_exact.py", line 17, in exact
+    seq = Searcher(pu, U, lambda k: min(k + m - 1, cap), dominance=True).run()
+  File "treesearch/gpu.py", line 305, in run
+    r = self.step(S, self.start + k + 1)
+  File "treesearch/gpu.py", line 255, in step
+    out = cp.empty((K, self.W), dtype=cp.uint32)
+  File "cupy/_creation/basic.py", line 34, in empty
+    return cupy.ndarray(shape, dtype, order=order)
+  File "cupy/_core/core.pyx", line 176, in cupy._core.core.ndarray.__new__
+  File "cupy/_core/core.pyx", line 282, in cupy._core.core._ndarray_base._init
+  File "cupy/cuda/memory.pyx", line 904, in cupy.cuda.memory.alloc
+  File "cupy/cuda/memory.pyx", line 1614, in cupy.cuda.memory.MemoryPool.malloc
+  File "cupy/cuda/memory.pyx", line 1635, in cupy.cuda.memory.MemoryPool.malloc
+  File "cupy/cuda/memory.pyx", line 1350, in cupy.cuda.memory.SingleDeviceMemoryPool.malloc
+  File "cupy/cuda/memory.pyx", line 1376, in cupy.cuda.memory.SingleDeviceMemoryPool._malloc
+  File "cupy/cuda/memory.pyx", line 1560, in cupy.cuda.memory.SingleDeviceMemoryPool._try_malloc
+cupy.cuda.memory.OutOfMemoryError: Out of memory allocating 105,593,230,848 bytes (allocated so far: 35,726,077,952 bytes).
+lam(12) exact=177 formula=177 20s
+lam(13) exact=240 formula=240 71s

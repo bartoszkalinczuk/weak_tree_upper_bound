@@ -1,0 +1,6 @@
+(()()()) ((()())()) ((())()): at most 17 more trees, total 20 (43 sets, 46 trees; check 0s, all 0s)
+(()()()) ((()())()) (((()))()): at most 57 more trees, total 60 (1447 sets, 247 trees; check 0s, all 0s)
+(()()()) ((()())()) (((())())): at most 181 more trees, total 184 (102255 sets, 9115 trees; check 18s, all 26s)
+(()()()) ((()())()) ((((())))()): at most 233 more trees, total 236 (19023069 sets, 1656 trees; check 329s, all 533s)
+(()()()) ((()())()) ((())(())): at most 121 more trees, total 124 (79476 sets, 8129 trees; check 7s, all 12s)
+5 certificates verified independently; largest total 236

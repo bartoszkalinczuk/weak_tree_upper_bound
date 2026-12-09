@@ -1,0 +1,2 @@
+(()()()) ((()())()) ((())()): continuation <= 17 certified (43 sets, 46 trees, check 0s)
+(()()()) ((()())()) (((()))()): continuation <= 57 certified (1447 sets, 247 trees, check 1s)

@@ -1,0 +1,6 @@
+.elan/
+.venv/
+lean/.lake/
+__pycache__/
+*.pyc
+proofs/cert/certcheck

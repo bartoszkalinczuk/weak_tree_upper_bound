@@ -1,0 +1,15 @@
+stems<=1 m=2: exact 2  plane-ordered 2  OK
+stems<=1 m=3: exact 5  plane-ordered 5  OK
+stems<=1 m=4: exact 8  plane-ordered 8  OK
+stems<=1 m=5: exact 15  plane-ordered 15  OK
+stems<=1 m=6: exact 22  plane-ordered 22  OK
+stems<=1 m=7: exact 37  plane-ordered 37  OK
+stems<=2 m=2: exact 2  plane-ordered 2  OK
+stems<=2 m=3: exact 5  plane-ordered 5  OK
+stems<=2 m=4: exact 16  plane-ordered 16  OK
+stems<=2 m=5: exact 39  plane-ordered 39  OK
+stems<=2 m=6: exact 182  plane-ordered 182  OK
+stems<=3 m=2: exact 2  plane-ordered 2  OK
+stems<=3 m=3: exact 5  plane-ordered 5  OK
+stems<=3 m=4: exact 16  plane-ordered 16  OK
+stems<=3 m=5: exact 183  plane-ordered 183  OK

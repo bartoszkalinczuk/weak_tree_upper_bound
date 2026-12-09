@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+  File "proofs/certify.py", line 71, in certify
+    got, msg = check(F_strings, n, start, cap, universe, lv, W, mask, exclude_paths_v1=stageA)
+  File "proofs/certcheck.py", line 156, in check
+    return run_checkers(path)
+  File "proofs/certcheck.py", line 171, in run_checkers
+    assert lo.startswith("OK") and lo.split()[1] == out.split()[1], lo
+AssertionError

@@ -1,0 +1,25 @@
+paths only
+  m=1: f=1  formula 1 OK
+  m=2: f=2  formula 2 OK
+  m=3: f=3  formula 3 OK
+  m=4: f=4  formula 4 OK
+  m=5: f=5  formula 5 OK
+  m=6: f=6  formula 6 OK
+  m=7: f=7  formula 7 OK
+  m=8: f=8  formula 8 OK
+paths + Y (one branch vertex with a leaf child)
+  m=1: f=1  formula 1 OK
+  m=2: f=2  formula 2 OK
+  m=3: f=5  formula 5 OK
+  m=4: f=12  formula 12 OK
+  m=5: f=27  formula 27 OK
+  m=6: f=58  formula 58 OK
+  m=7: f=121  formula 121 OK
+  m=8: out of reach
+A_top = what remains after (()()()) ((())(())) (()(()(())))
+  m=1: f=1
+  m=2: f=2
+  m=3: f=5
+  m=4: f=12
+  m=5: f=59
+  m=6: out of reach

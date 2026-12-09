@@ -1,0 +1,5 @@
+V(3;2,1) model: 62825 moves checked, 0 violations
+V(2;3,1) model: 18592 moves checked, 0 violations
+bound after T3 = V(3;2,1): 12884901880
+bound after T3 = V(2;3,1): 8388600
+main line:                844424930131960

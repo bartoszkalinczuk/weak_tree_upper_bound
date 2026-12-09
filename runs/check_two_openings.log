@@ -1,0 +1,3 @@
+T3 = (((())())()): structure checked on 251 trees; 55802 relaxed moves, 0 violations
+   bound: 844424930131960 <= 844424930131960
+T3 = ((((()))())): structure checked on 192 trees; bound: 140737488355320 < 844424930131960

@@ -1,0 +1,9 @@
+parse 68398 ms, n = 1656
+  row 0: 0 ms
+  row 1000: 57 ms
+D rows 1656, total limbs 86112
+buildD 99 ms
+ups 86112
+ups 251 ms
+check true
+check 3437828 ms

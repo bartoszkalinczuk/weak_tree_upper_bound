@@ -1,0 +1,9 @@
+cap 6: restricted universe 311 trees (full universe 11220) 0.0s
+  beam 5000: TREE(3) capped >= 247  ok=True  0.6s
+  beam 20000: TREE(3) capped >= 247  ok=True  0.6s
+cap 7: restricted universe 1000 trees (full universe 73845) 0.1s
+  beam 5000: TREE(3) capped >= 762  ok=True  2.6s
+  beam 20000: TREE(3) capped >= 762  ok=True  3.9s
+cap 8: restricted universe 3322 trees 0.0s
+  beam 5000: TREE(3) capped >= 2459  ok=True  24.1s
+  beam 20000: TREE(3) capped >= 2459  ok=True  49.3s

@@ -1,0 +1,6 @@
+tree(1) = 2, tree(2) = 5
+structure lemma: 106 trees up to size 11 are paths or single-branch V-trees
+V-game g(3) = 5, g(4) = 16
+continuation after T3 = V(1;2,1): 17
+3 small openings with exact totals 16, 16, 19 re-derived
+independent checks passed

@@ -1,0 +1,19 @@
+stems<=4 m=5: exact 183 plane-ordered 183 302s
+lam(14) exact=367 formula=367 2033s
+Traceback (most recent call last):
+  File "experiments/long_checks.py", line 15, in <module>
+    L, _ = exact(legs_universe, b, lam(b) + b + 2)
+  File "experiments/vgame_exact.py", line 17, in exact
+    seq = Searcher(pu, U, lambda k: min(k + m - 1, cap), dominance=True).run()
+  File "treesearch/gpu.py", line 326, in run
+    r = self.step(S, self.start + k + 1)
+  File "treesearch/gpu.py", line 268, in step
+    order = cp.argsort(-sc)
+  File "cupy/_sorting/sort.py", line 114, in argsort
+    return a.argsort(axis=axis, kind=kind)
+  File "cupy/_core/core.pyx", line 1170, in cupy._core.core._ndarray_base.argsort
+  File "cupy/_core/core.pyx", line 1189, in cupy._core.core._ndarray_base.argsort
+  File "cupy/_core/_routines_sorting.pyx", line 101, in cupy._core._routines_sorting._ndarray_argsort
+  File "cupy/cuda/thrust.pyx", line 130, in cupy.cuda.thrust.argsort
+  File "cupy/cuda/thrust.pyx", line 150, in cupy.cuda.thrust.argsort
+MemoryError: std::bad_alloc

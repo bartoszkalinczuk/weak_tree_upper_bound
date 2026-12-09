@@ -1,0 +1,5 @@
+T3 = (((())())()): cut rule verified on 403 trees (orientation (False, False))
+T3 = (((()()))()): cut rule verified on 403 trees (orientation (True, True))
+T3 = (((()())())): cut rule verified on 403 trees (orientation (True, True))
+Z1 = 19; bound 812,106,732,918 < 844,424,930,131,960
+schedule-potential scan: 35523 moves, 0 violations

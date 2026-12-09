@@ -1,0 +1,17 @@
+name = "treecert"
+defaultTargets = ["certcheck"]
+
+[[lean_lib]]
+name = "TreeCert"
+
+[[lean_exe]]
+name = "certcheck"
+root = "Main"
+
+[[lean_exe]]
+name = "bench"
+root = "BenchMain"
+
+[[lean_exe]]
+name = "skel"
+root = "SkelMain"
