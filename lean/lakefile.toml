@@ -11,7 +11,3 @@ root = "Main"
 [[lean_exe]]
 name = "bench"
 root = "BenchMain"
-
-[[lean_exe]]
-name = "skel"
-root = "SkelMain"

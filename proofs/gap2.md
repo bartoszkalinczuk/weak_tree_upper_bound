@@ -19,8 +19,7 @@ sequence of length >= 3 passes through one of them or through a state they domin
 ((()())(())), the whole plane V(1;x,y) stays allowed (independent C check up to x = 12), but
 `treesearch.families.component_members` classified it as 237 free trees at size cap 30 (and as rays
 of fixed height at cap 14), so the generic bound of about 970 reported for them was wrong. With the
-plane as an independent triangle the generic potential is 1.3*10^16 resp. 7.5*10^14 (Lean exploration
-`lean/SkelMain.lean`), too large or without margin, because the relaxation lets the paths be played
+plane as an independent triangle the generic potential is 1.3*10^16 resp. 7.5*10^14 (Lean exploration), too large or without margin, because the relaxation lets the paths be played
 before the plane, while a path P(a) kills all plane trees with x + 1 >= a. Settled in Lean with the
 paths played last: every non-path tree at first coordinate a contains the path with a + 1 vertices, so
 a path move leaves only finitely many trees, and the potential 2 V - M (V = generic potential without
