@@ -185,12 +185,12 @@ noncomputable def pm17 : PM o17 where
     rcases info17 ht' with ⟨h0', -⟩ | ⟨hk1, hk2, -, -, -, he'⟩ | ⟨hk3, -, -, -, he'⟩
     · omega
     · have hv' : (m17.pt t).2.1 ≤ (m17.pt t').1 + (m17.pt t').2.1 := by
-        rw [if_neg (by omega)] at hv; omega
+        rw [ite_eq_right (by omega)] at hv; omega
       have hr := emb_pth_root (.bin .leaf .leaf) [(m17.pt t').1 - 1, (m17.pt t').2.1 - 1, (m17.pt t').2.2 - 1]
         rfl 1 (by decide) (by decide)
       simp only [List.getD_cons_zero, List.getD_cons_succ] at hr
       exact Emb.trans he.1 (Emb.trans (emb_pth (by omega)) (Emb.trans hr he'.2.1))
-    · rw [if_pos hk3] at hv
+    · rw [ite_eq_left hk3] at hv
       refine Emb.trans he.1 (Emb.trans (emb_pth (k' := (m17.pt t').2.1 + 1) (by omega)) (Emb.trans ?_ he'.2.1))
       rw [F3_eq]
       have ha1 : 1 ≤ (m17.pt t').2.1 := by

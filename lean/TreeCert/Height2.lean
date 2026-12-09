@@ -333,12 +333,12 @@ noncomputable def modelH4 (o : List Tree) (hT : pth 3 ∈ o) (h2o : h2 [2, 0] �
         · have hsl := sum_le_length_of_le1 hP
           simp only [List.length_cons] at hsl
           by_cases h0 : (a :: b :: rest).sum = 0
-          · rw [show hptH4 (a :: b :: rest) = (2, rest.length + 2, 0) by rw [hptH4, if_pos h0]]
+          · rw [show hptH4 (a :: b :: rest) = (2, rest.length + 2, 0) by rw [hptH4, ite_eq_left h0]]
             show InFam ⟨.ray, 1⟩ (2, rest.length + 2, 0) (1 + (a :: b :: rest).length + (a :: b :: rest).sum)
             refine ⟨by simp, rfl, ?_⟩
             simp only [List.length_cons, h0]; omega
           · rw [show hptH4 (a :: b :: rest) = (0, rest.length + 2, (a :: b :: rest).sum) by
-              rw [hptH4, if_neg h0]]
+              rw [hptH4, ite_eq_right h0]]
             show 1 ≤ (a :: b :: rest).sum ∧ (a :: b :: rest).sum ≤ rest.length + 2 ∧
               1 + (a :: b :: rest).length + (a :: b :: rest).sum = 1 + (rest.length + 2) + (a :: b :: rest).sum
             simp only [List.length_cons]
@@ -383,8 +383,8 @@ noncomputable def modelH4 (o : List Tree) (hT : pth 3 ∈ o) (h2o : h2 [2, 0] �
 
 /-! ## Second tree `(()()()())`: at most three children with at most three leaves each -/
 
-theorem code4_inj (l a b c l' a' b' c' : Nat) (hl : l < 4) (ha : a < 4) (hb : b < 4) (hc : c < 4)
-    (hl' : l' < 4) (ha' : a' < 4) (hb' : b' < 4) (hc' : c' < 4)
+theorem code4_inj (l a b c l' a' b' c' : Nat) (_hl : l < 4) (ha : a < 4) (hb : b < 4) (hc : c < 4)
+    (_hl' : l' < 4) (ha' : a' < 4) (hb' : b' < 4) (hc' : c' < 4)
     (e : l * 64 + a * 16 + b * 4 + c = l' * 64 + a' * 16 + b' * 4 + c') :
     l = l' ∧ a = a' ∧ b = b' ∧ c = c' := by
   have m4 := congrArg (· % 4) e

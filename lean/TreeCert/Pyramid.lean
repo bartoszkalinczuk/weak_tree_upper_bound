@@ -55,7 +55,7 @@ theorem getD_app_left {α : Type} (A B : List α) (d : α) {k : Nat} (h : k < A.
 theorem pyr_tok (U V W : Nat) : (pyrFams U V W).getD 0 dfltFam = ⟨.tok (toksU U).length, 0⟩ := rfl
 
 theorem sliceFams_len (W : Nat) (hW : 1 ≤ W) : (sliceFams W).length = W + 1 := by
-  unfold sliceFams; rw [if_neg (by omega)]; simp; omega
+  unfold sliceFams; rw [ite_eq_right (by omega)]; simp; omega
 
 theorem pyr_slice (U V W : Nat) (hW : 1 ≤ W) (i : Nat) (hi : i < W + 1) :
     (pyrFams U V W).getD (1 + i) dfltFam =
@@ -64,11 +64,11 @@ theorem pyr_slice (U V W : Nat) (hW : 1 ≤ W) (i : Nat) (hi : i < W + 1) :
   rw [List.append_assoc, show 1 + i = [(⟨.tok (toksU U).length, 0⟩ : FSpec)].length + i from rfl, getD_app,
     getD_app_left _ _ _ (by rw [sliceFams_len W hW]; exact hi)]
   unfold sliceFams
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   rcases (by omega : i = 0 ∨ i = 1 ∨ 2 ≤ i) with rfl | rfl | h2
   · rfl
   · rfl
-  · rw [if_neg (by omega), if_neg (by omega)]
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     rw [show i = [(⟨.ray, 1⟩ : FSpec), ⟨.tri, 1⟩].length + (i - 2) by simp; omega, getD_app]
     simp only [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range (show i - 2 < W - 1 by omega)]
     simp only [Option.map_some, Option.getD_some, List.length_cons, List.length_nil]
@@ -98,28 +98,28 @@ theorem pyrPt_in (U V W u v w : Nat) (hU : 1 ≤ U) (hwv : w ≤ v) (hvu : v ≤
   unfold pyrPt
   simp only
   by_cases hu : u < U
-  · rw [if_pos hu, pyr_tok]
+  · rw [ite_eq_left hu, pyr_tok]
     exact ⟨List.idxOf_lt_length_of_mem (mem_toksU.mpr ⟨hu, hvu, hwv⟩), rfl⟩
-  rw [if_neg hu]
+  rw [ite_eq_right hu]
   by_cases hw : w < W
-  · rw [if_pos hw]
+  · rw [ite_eq_left hw]
     have hW : 1 ≤ W := by omega
     by_cases h0 : w = 0
     · subst h0
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       by_cases hv : v = 0
       · subst hv
-        rw [if_pos rfl, show (1 : Nat) = 1 + 0 from rfl, pyr_slice U V W hW 0 (by omega)]
+        rw [ite_eq_left rfl, show (1 : Nat) = 1 + 0 from rfl, pyr_slice U V W hW 0 (by omega)]
         show 1 ≤ u ∧ 0 = 0 ∧ 1 + u + 0 + 0 = 1 + u
         omega
-      · rw [if_neg hv, show (2 : Nat) = 1 + 1 from rfl, pyr_slice U V W hW 1 (by omega)]
+      · rw [ite_eq_right hv, show (2 : Nat) = 1 + 1 from rfl, pyr_slice U V W hW 1 (by omega)]
         show 1 ≤ v ∧ v ≤ u ∧ 1 + u + v + 0 = 1 + u + v
         omega
-    · rw [if_neg h0, show 2 + w = 1 + (w + 1) by omega, pyr_slice U V W hW (w + 1) (by omega)]
-      rw [if_neg (by omega), if_neg (by omega)]
+    · rw [ite_eq_right h0, show 2 + w = 1 + (w + 1) by omega, pyr_slice U V W hW (w + 1) (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       show 1 ≤ v - w + 1 ∧ v - w + 1 ≤ u - w + 1 ∧ 1 + u + v + w = 3 * (w + 1 - 1) - 1 + (u - w + 1) + (v - w + 1)
       omega
-  · rw [if_neg hw]
+  · rw [ite_eq_right hw]
     have hp : (v, w) ∈ pairsVW V W := mem_pairsVW.mpr ⟨by omega, hwv, by omega⟩
     rw [pyr_ray U V W hp]
     show 1 ≤ u - v + 1 ∧ 0 = 0 ∧ 1 + u + v + w = 2 * v + w + (u - v + 1)
@@ -128,7 +128,7 @@ theorem pyrPt_in (U V W u v w : Nat) (hU : 1 ≤ U) (hwv : w ≤ v) (hvu : v ≤
 theorem sliceFams_len_le (W : Nat) : (sliceFams W).length ≤ W + 1 := by
   unfold sliceFams; split <;> simp; omega
 
-theorem pyrPt_ord (U V W u v w u' v' w' : Nat) (hU : 1 ≤ U) (hwv : w ≤ v) (hvu : v ≤ u)
+theorem pyrPt_ord (U V W u v w u' v' w' : Nat) (_hU : 1 ≤ U) (hwv : w ≤ v) (hvu : v ≤ u)
     (hwv' : w' ≤ v') (hvu' : v' ≤ u') (hcut : u < U ∨ v < V ∨ w < W) (hcut' : u' < U ∨ v' < V ∨ w' < W)
     (hi : (pyrPt U V W (u, v, w)).1 = (pyrPt U V W (u', v', w')).1)
     (hle : PtLe ((pyrFams U V W).getD (pyrPt U V W (u, v, w)).1 dfltFam) (pyrPt U V W (u, v, w))
@@ -136,28 +136,28 @@ theorem pyrPt_ord (U V W u v w u' v' w' : Nat) (hU : 1 ≤ U) (hwv : w ≤ v) (h
   have hsl := sliceFams_len_le W
   unfold pyrPt at hi hle
   simp only at hi hle
-  by_cases hu : u < U <;> by_cases hu' : u' < U <;> simp only [hu, hu', if_true, if_false] at hi hle
+  by_cases hu : u < U <;> by_cases hu' : u' < U <;> simp only [hu, hu', ite_true, ite_false] at hi hle
   · -- two free trees: equal points
     rw [pyr_tok] at hle
     obtain ⟨e, -⟩ := hle
     have := idxOf_inj (mem_toksU.mpr ⟨hu, hvu, hwv⟩) (mem_toksU.mpr ⟨hu', hvu', hwv'⟩) e
     simp only [Prod.mk.injEq] at this
     omega
-  · by_cases hw' : w' < W <;> simp only [hw', if_true, if_false] at hi
+  · by_cases hw' : w' < W <;> simp only [hw', ite_true, ite_false] at hi
     · split at hi <;> (try split at hi) <;> simp at hi <;> omega
     · omega
-  · by_cases hw : w < W <;> simp only [hw, if_true, if_false] at hi
+  · by_cases hw : w < W <;> simp only [hw, ite_true, ite_false] at hi
     · split at hi <;> (try split at hi) <;> simp at hi <;> omega
     · omega
   · have hW1 : ∀ x, x < W → 1 ≤ W := fun x h => by omega
-    by_cases hw : w < W <;> by_cases hw' : w' < W <;> simp only [hw, hw', if_true, if_false] at hi hle
+    by_cases hw : w < W <;> by_cases hw' : w' < W <;> simp only [hw, hw', ite_true, ite_false] at hi hle
     · -- both in slices
       have hW := hW1 w hw
-      by_cases h0 : w = 0 <;> by_cases h0' : w' = 0 <;> simp only [h0, h0', if_true, if_false] at hi hle
+      by_cases h0 : w = 0 <;> by_cases h0' : w' = 0 <;> simp only [h0, h0', ite_true, ite_false] at hi hle
       · subst h0; subst h0'
-        by_cases hv : v = 0 <;> by_cases hv' : v' = 0 <;> simp only [hv, hv', if_true, if_false] at hi hle
+        by_cases hv : v = 0 <;> by_cases hv' : v' = 0 <;> simp only [hv, hv', ite_true, ite_false] at hi hle
         · rw [show (1 : Nat) = 1 + 0 from rfl, pyr_slice U V W hW 0 (by omega)] at hle
-          simp only [if_true, PtLe] at hle; omega
+          simp only [ite_true, PtLe] at hle; omega
         · simp at hi
         · simp at hi
         · rw [show (2 : Nat) = 1 + 1 from rfl, pyr_slice U V W hW 1 (by omega)] at hle
@@ -167,7 +167,7 @@ theorem pyrPt_ord (U V W u v w u' v' w' : Nat) (hU : 1 ≤ U) (hwv : w ≤ v) (h
       · have hww : w = w' := by omega
         subst hww
         rw [show 2 + w = 1 + (w + 1) by omega, pyr_slice U V W hW (w + 1) (by omega)] at hle
-        rw [if_neg (by omega), if_neg (by omega)] at hle
+        rw [ite_eq_right (by omega), ite_eq_right (by omega)] at hle
         simp only [PtLe] at hle
         omega
     · have := sliceFams_len W (by omega)
@@ -212,7 +212,7 @@ noncomputable def pyrModel (o : List Tree) (tri3 : Tree → Nat × Nat × Nat) (
 def cnt (k : Nat) (l : List Nat) : Nat := (l.filter fun x => decide (k ≤ x)).length
 
 theorem cnt_cons (k x : Nat) (l : List Nat) : cnt k (x :: l) = cnt k l + (if k ≤ x then 1 else 0) := by
-  unfold cnt; by_cases h : k ≤ x <;> simp [List.filter_cons, h]
+  unfold cnt; by_cases h : k ≤ x <;> simp [h]
 
 /-- In a decreasing list, `k ≤ l[i]` exactly for the first `cnt k l` positions. -/
 theorem ge_iff_cnt : ∀ {l : List Nat}, l.Pairwise (· ≥ ·) → ∀ k i (hi : i < l.length), (k ≤ l[i] ↔ i < cnt k l)
@@ -221,14 +221,14 @@ theorem ge_iff_cnt : ∀ {l : List Nat}, l.Pairwise (· ≥ ·) → ∀ k i (hi 
     rw [cnt_cons]
     have ih := ge_iff_cnt (List.Pairwise.of_cons hs)
     by_cases hk : k ≤ x
-    · rw [if_pos hk]
+    · rw [ite_eq_left hk]
       cases i with
       | zero => simp; omega
       | succ j =>
         simp only [List.getElem_cons_succ]
         have := ih k j (by simpa using hi)
         omega
-    · rw [if_neg hk]
+    · rw [ite_eq_right hk]
       have hz : ∀ y ∈ r, ¬ k ≤ y := fun y hy h => hk (Nat.le_trans h (List.rel_of_pairwise_cons hs hy))
       have : cnt k r = 0 := by
         unfold cnt; rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]; simpa using hz

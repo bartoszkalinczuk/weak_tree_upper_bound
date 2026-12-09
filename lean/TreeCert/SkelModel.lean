@@ -165,7 +165,7 @@ theorem SkInfo.inFam {C : Nat} {boxes : List Box} {t : Tree} {b : Box} {k : Nat}
   | [i], _, _, _ =>
     simp only [List.length_singleton] at hfs ⊢; rw [hfs]
     refine ⟨Nat.succ_pos _, rfl, ?_⟩
-    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, List.length_singleton, hsh]
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, hsh]
     omega
   | [i, j], _, hnd, hok =>
     simp only [List.length_cons, List.length_nil] at hfs ⊢
@@ -174,20 +174,20 @@ theorem SkInfo.inFam {C : Nat} {boxes : List Box} {t : Tree} {b : Box} {k : Nat}
     have hij : i ≠ j := by simpa using hnd
     have h2 : 2 ≤ s.nv := by omega
     by_cases ht : b.isTri
-    · rw [if_pos ht] at hfs; rw [hfs]
+    · rw [ite_eq_left ht] at hfs; rw [hfs]
       unfold Box.isTri at ht
       rw [hfr] at ht
       simp only [Bool.and_eq_true, beq_iff_eq, List.contains_iff_mem] at ht
       obtain ⟨rfl, hleg⟩ := ht
       have := legs_ordered C s ks h.len h.canon i (hsh ▸ hleg)
       refine ⟨Nat.succ_pos _, show ks.getD (i + 1) 0 + 1 ≤ ks.getD i 0 + 1 by omega, ?_⟩
-      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, List.length_cons,
-        List.length_nil, hsh]
+      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, 
+        hsh]
       omega
-    · rw [if_neg ht] at hfs; rw [hfs]
+    · rw [ite_eq_right ht] at hfs; rw [hfs]
       refine ⟨Nat.succ_pos _, Nat.succ_pos _, ?_⟩
-      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, List.length_cons,
-        List.length_nil, hsh]
+      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, 
+        hsh]
       omega
   | _ :: _ :: _ :: _, hfl, _, _ => simp at hfl
 

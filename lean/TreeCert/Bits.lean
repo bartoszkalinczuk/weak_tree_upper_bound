@@ -86,9 +86,9 @@ theorem testBit_pack (f : Nat → Bool) (k j : Nat) : (pack f k).testBit j = (de
   | succ k ih =>
     simp only [pack, Nat.testBit_or, ih]
     by_cases e : j = k
-    · subst e; cases f j <;> simp [Nat.testBit_two_pow]
+    · subst e; cases f j <;> simp []
     · have : j < k + 1 ↔ j < k := by omega
-      cases hf : f k <;> simp [Nat.testBit_two_pow, Ne.symm e, this]
+      cases hf : f k <;> simp [Ne.symm e, this]
 
 /-- The bitset with `W` limbs whose bit `i` (for `i < 32 W`) is `p i`. -/
 def ofPred (W : Nat) (p : Nat → Bool) : Bits :=

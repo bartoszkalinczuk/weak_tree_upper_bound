@@ -98,7 +98,7 @@ theorem sorted_sort : ∀ P : List Nat, (sort P).Pairwise (· ≤ ·)
   | o :: P => sorted_insert o _ (sorted_sort P)
 
 theorem sort_eq_of_perm {P Q : List Nat} (h : P.Perm Q) : sort P = sort Q :=
-  List.Perm.eq_of_pairwise (fun a b _ _ h1 h2 => Nat.le_antisymm h1 h2) (sorted_sort P) (sorted_sort Q)
+  List.Perm.eq_of_pairwise (fun _a _b _ _ h1 h2 => Nat.le_antisymm h1 h2) (sorted_sort P) (sorted_sort Q)
     (((perm_sort P).trans h).trans (perm_sort Q).symm)
 
 /-- The sorted run of a multiset. -/

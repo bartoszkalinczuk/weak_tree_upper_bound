@@ -128,7 +128,7 @@ theorem info19 {t : Tree} (ht : Alive o19 t) :
     simp only [List.getD_cons_zero, List.getD_cons_succ] at hin ⊢
     simp only [Box.fspec, Box.off, InFam, List.length_cons, List.length_nil, Shape.nv, sh5,
       List.sum_cons, List.sum_nil] at hin
-    simp only [hfst] at hl
+    simp only [] at hl
     simp [B19] at hl
     obtain ⟨rfl, rfl⟩ := hl
     refine ⟨by omega, by omega, by omega, trivial, by omega, ?_⟩
@@ -481,7 +481,7 @@ theorem step19_plane (A : Tree → Prop) (s : SS) (M : Nat) (hM : 7 ≤ M) (hok 
     · have hv := vmove_bound_pre (sph s.h) y (fun a ha => by have := (mem_chain ha).2; omega) hy
         [(1, s.r1)] [] N (1 + tok x y s.r1) (by simp) (by simp)
         (fun p hp _ => by simp at hp; subst hp; omega) (by simp; omega)
-      simp only [List.map_cons, List.map_nil, List.nil_append, List.append_nil] at hv
+      simp only [List.map_cons, List.map_nil, List.append_nil] at hv
       show SS.F _ (M + 1 + (s.extra ++ tokRows 1 x y (nT x y s.r1)).length) - (M + 1) + 1 ≤
         SS.F s (M + s.extra.length) - M
       rw [List.length_append, length_tokRows_nT, hN]

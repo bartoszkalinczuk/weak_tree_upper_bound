@@ -133,7 +133,7 @@ theorem mem_upTo (p : Nat → Bool) : ∀ fuel start v, start ≤ v → v < star
     (∀ u, start ≤ u → u ≤ v → p u = true) → v ∈ upTo p start fuel
   | 0, _, _, _, h2, _ => absurd h2 (by omega)
   | fuel + 1, start, v, h1, h2, hp => by
-    rw [upTo, if_pos (hp start (Nat.le_refl _) h1)]
+    rw [upTo, ite_eq_left (hp start (Nat.le_refl _) h1)]
     rcases Nat.lt_or_eq_of_le h1 with h | rfl
     · exact List.mem_cons_of_mem _ (mem_upTo p fuel (start + 1) v h (by omega)
         fun u hu1 hu2 => hp u (by omega) hu2)
@@ -208,10 +208,10 @@ theorem canonB_capV (C : Nat) : ∀ (s : Shape) (ks : List Nat), canonB C s ks =
     · exact Or.inl h3
     · right
       split at h3
-      · rw [if_pos ‹_›, headD_capV, headD_capV]
+      · rw [ite_eq_left ‹_›, headD_capV, headD_capV]
         simp only [decide_eq_true_eq] at h3 ⊢
         omega
-      · rw [if_neg ‹_›, capV_capV, capV_capV]; exact h3
+      · rw [ite_eq_right ‹_›, capV_capV, capV_capV]; exact h3
 
 theorem caps_complete (o : List Tree) (s : Shape) (C : Nat) (ks : List Nat) (hl : ks.length = s.nv)
     (ha : Alive o (build s ks)) (hc : canonB C s ks = true) : capV C ks ∈ caps o s C := by
@@ -331,7 +331,7 @@ theorem legs_ordered (C : Nat) : ∀ (s : Shape) (ks : List Nat), ks.length = s.
     · obtain ⟨rfl, rfl⟩ := hlr
       simp only [legPairs, List.mem_singleton] at hi
       subst hi
-      simp only [bne_self_eq_false, Bool.false_eq_true, false_or, if_true, decide_eq_true_eq] at c3
+      simp only [bne_self_eq_false, Bool.false_eq_true, false_or, ite_true, decide_eq_true_eq] at c3
       obtain ⟨x, rfl⟩ : ∃ x, a = [x] := by match a, hal with | [x], _ => exact ⟨x, rfl⟩
       obtain ⟨y, rfl⟩ : ∃ y, b = [y] := by match b, hbl with | [y], _ => exact ⟨y, rfl⟩
       simpa using c3

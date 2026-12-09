@@ -98,7 +98,7 @@ theorem info11 {t : Tree} (ht : Alive o11 t) :
     simp only at hp
     rw [hp] at hin hfst ⊢
     have hfs : (⟨.bin .leaf .leaf, [k0, 0, 0], [1]⟩ : Box).fspec = ⟨.ray, k0 + 2⟩ := by
-      simp only [Box.fspec, List.length_singleton, Box.off, Shape.nv, List.sum_cons, List.sum_nil, List.length_cons,
+      simp only [Box.fspec, Box.off, Shape.nv, List.sum_cons, List.sum_nil, List.length_cons,
         List.length_nil]
       congr 1; omega
     rw [hfs] at hin
@@ -240,7 +240,7 @@ theorem pt_le7 {t : Tree} (ht : Alive o11 t) : (k11.pt t).1 ≤ 7 := by
   rcases info11 ht with h | h | h | h <;> omega
 
 theorem step11_tok (A : Tree → Prop) (s : QG) (M : Nat) (hok : s.Ok (M + s.extra.length)) (hrel : Rel11 A s)
-    (t : Tree) (ht : A t) (e : Pt) (he : e ∈ s.extra)
+    (t : Tree) (_ht : A t) (e : Pt) (he : e ∈ s.extra)
     (hkill : ∀ t', A t' → ¬ Emb t t' → (k11.pt t' = e → False) ∧ (isQ (k11.pt t') → qk (k11.pt t') = e → False)) :
     ∃ s' : QG, s'.Ok (M + 1 + s'.extra.length) ∧ Rel11 (fun t' => A t' ∧ ¬ Emb t t') s' ∧
       s'.phi (M + 1) + 1 ≤ s.phi M := by
@@ -264,7 +264,7 @@ theorem step11_tok (A : Tree → Prop) (s : QG) (M : Nat) (hok : s.Ok (M + s.ext
     split <;> omega
 
 /-- Playing the removed top plane rows first: the plane part of a plane move. -/
-theorem planeS (s : QG) (y K N : Nat) (hy : 1 ≤ y) (hok : SOK 1 N s.r1) (hyN : 1 + 2 * y ≤ N)
+theorem planeS (s : QG) (y K N : Nat) (hy : 1 ≤ y) (_hok : SOK 1 N s.r1) (hyN : 1 + 2 * y ≤ N)
     (hg : N + 1 + K ≤ run (drows 1 y s.r1 N) N) :
     QG.S { s with r1 := cut y s.r1 } (N + 1 + K) ≤ s.S N := by
   have hsplit := rows_split 1 y s.r1 N hy (fun hn => by rw [hn]; show y - 1 ≤ (N - 1) / 2; omega)
@@ -282,11 +282,11 @@ theorem planeS (s : QG) (y K N : Nat) (hy : 1 ≤ y) (hok : SOK 1 N s.r1) (hyN :
       exact Nat.le_trans (schedUR_mono 1 _ hg) (schedUR_prefL 1 _ _ N)
     cases hr : s.r1 with
     | none =>
-      simp only [QG.ps, hr, schedU]
+      simp only [QG.ps, hr]
       rw [hr] at key
       exact Nat.le_trans key (schedUF_enter 1 N)
     | some r =>
-      simp only [QG.ps, hr, schedU]
+      simp only [QG.ps, hr]
       rw [hr] at key
       exact key
   | opn C Cr R =>
@@ -297,11 +297,11 @@ theorem planeS (s : QG) (y K N : Nat) (hy : 1 ≤ y) (hok : SOK 1 N s.r1) (hyN :
       exact Nat.le_trans (schedR_mono' _ _ _ hg) (schedR_prefL _ _ _ _ N)
     cases hr : s.r1 with
     | none =>
-      simp only [QG.ps, hr, schedO]
+      simp only [QG.ps, hr]
       rw [hr] at key
       exact Nat.le_trans key (schedF_enter _ _ N)
     | some r =>
-      simp only [QG.ps, hr, schedO]
+      simp only [QG.ps, hr]
       rw [hr] at key
       exact key
 
@@ -322,7 +322,7 @@ theorem info11_path {t : Tree} (ht : Alive o11 t) (h0 : (k11.pt t).1 = 0) :
   · omega
   · omega
 
-theorem step11_plane (A : Tree → Prop) (s : QG) (M : Nat) (hM : 7 ≤ M) (hok : s.Ok (M + s.extra.length))
+theorem step11_plane (A : Tree → Prop) (s : QG) (M : Nat) (_hM : 7 ≤ M) (hok : s.Ok (M + s.extra.length))
     (hrel : Rel11 A s) (t : Tree) (ht : A t) (hsz : t.size ≤ M) (h1 : (k11.pt t).1 = 1)
     (hal : MS.alive s.r1 (k11.pt t).2.2) :
     ∃ s' : QG, s'.Ok (M + 1 + s'.extra.length) ∧ Rel11 (fun t' => A t' ∧ ¬ Emb t t') s' ∧

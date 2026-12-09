@@ -81,13 +81,13 @@ theorem dv_anti {P : Prof} (hw : P.WF) {r r' : Nat} (h1 : 1 ≤ r) (h : r ≤ r'
   hw.mD _ _ (by unfold YY; omega) (by unfold YY; omega)
 
 /-- Below `entA`, the rows are full. -/
-theorem lt_entA {P : Prof} (hw : P.WF) {y y' : Nat} (hy' : 1 ≤ y') (hyy : y' < y) (hinf : P.bv y' = INF) :
+theorem lt_entA {P : Prof} (hw : P.WF) {y y' : Nat} (_hy' : 1 ≤ y') (hyy : y' < y) (hinf : P.bv y' = INF) :
     y' ≤ P.entA y := by
   unfold entA
   have : y' ≤ (List.range y).findIdx (fun i => decide (P.bv (i + 1) < INF)) := by
     apply List.le_findIdx_of_not (by simp; omega)
     intro i hi
-    simp only [List.getElem_range, decide_eq_true_eq, Nat.not_lt]
+    simp only [List.getElem_range]
     have := bv_anti hw (y := i + 1) (y' := y') (by omega) (by omega)
     have := bv_le hw (i + 1)
     simp only [decide_eq_false_iff_not, Nat.not_lt]
@@ -100,7 +100,7 @@ theorem lt_entF {P : Prof} (hw : P.WF) {y r : Nat} (hr : 1 ≤ r) (hry : r + 2 �
   have : r ≤ (List.range y).findIdx (fun i => decide (P.dv (i + 1) < INF)) := by
     apply List.le_findIdx_of_not (by simp; omega)
     intro i hi
-    simp only [List.getElem_range, decide_eq_true_eq, Nat.not_lt]
+    simp only [List.getElem_range]
     have := dv_anti hw (r := i + 1) (r' := r) (by omega) (by omega)
     have := dv_le hw (i + 1)
     simp only [decide_eq_false_iff_not, Nat.not_lt]

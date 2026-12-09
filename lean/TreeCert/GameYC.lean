@@ -283,7 +283,7 @@ theorem stepC_open (pm : YCM o) (A : Tree → Prop) (s : YS) (M : Nat) (hok : s.
     split <;> omega
 
 /-- A move in an opened quadrant with offset `off`, at `(a, b)`: the new state and its tokens. -/
-def qMove (k off : Nat) (q : QN) (a b : Nat) : QN × List Pt :=
+def qMove (k _off : Nat) (q : QN) (a b : Nat) : QN × List Pt :=
   match q with
   | .unop => (.unop, [])
   | .opn C Cr R =>
@@ -291,7 +291,7 @@ def qMove (k off : Nat) (q : QN) (a b : Nat) : QN × List Pt :=
     else (.opn C Cr (b - 1), rectK k (Cr + 1) (a - Cr - 1) b (R - b + 1))
 
 theorem qMove_cover (k off : Nat) (C Cr R a b u w : Nat) (hC : C ≤ Cr) (hlive : QLiveN (.opn C Cr R) (a, b))
-    (hl : QLiveN (.opn C Cr R) (u, w)) (hu1 : 1 ≤ u) (hw1 : 1 ≤ w) (hk : ¬ (a ≤ u ∧ b ≤ w)) :
+    (hl : QLiveN (.opn C Cr R) (u, w)) (_hu1 : 1 ≤ u) (hw1 : 1 ≤ w) (hk : ¬ (a ≤ u ∧ b ≤ w)) :
     QLiveN (qMove k off (.opn C Cr R) a b).1 (u, w) ∨ (k, u, w) ∈ (qMove k off (.opn C Cr R) a b).2 := by
   simp only [QLiveN] at hlive hl
   simp only [qMove]
@@ -450,7 +450,7 @@ theorem tsum_ge_n {m : Nat} : ∀ n, n ≤ m → n ≤ tsum m n
   | 0, _ => Nat.zero_le _
   | n + 1, h => by have := tsum_ge_n (m := m) n (by omega); simp only [tsum]; omega
 
-theorem cutC_empty (Cr x0 : Nat) (hx : 1 ≤ x0) : cutC (.opn 0 Cr 0) 1 x0 = (.opn 0 Cr 0, 0) := by
+theorem cutC_empty (Cr x0 : Nat) (_hx : 1 ≤ x0) : cutC (.opn 0 Cr 0) 1 x0 = (.opn 0 Cr 0, 0) := by
   simp only [cutC]; congr 1 <;> simp <;> omega
 
 theorem playY (Cr : Nat) (Ys : QN) (Z v : Nat) (hok : QOk Ys 1 Z) (hZ : 7 ≤ Z) (hv : v ≤ Z) :

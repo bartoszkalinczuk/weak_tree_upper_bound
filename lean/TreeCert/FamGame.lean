@@ -168,6 +168,6 @@ theorem le_bestVal (acc : List Nat) : ∀ (gs : List (Nat → List Nat)) (N : Na
     have := bestVal_choose acc (g :: gs) N 0 (by simp)
     exact Nat.le_trans (le_bestVal _ _ N) this
 termination_by gs => gs.length
-decreasing_by simp [List.length_eraseIdx]
+decreasing_by simp []
 
 end Phase

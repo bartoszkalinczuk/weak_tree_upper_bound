@@ -211,15 +211,15 @@ theorem decomp (C : Nat) : ∀ t : Tree, ¬ Emb T1s t →
       subst hs
       by_cases hl : s1 = .leaf
       · by_cases ho : ks2.headD 0 ≤ ks1.headD 0
-        · obtain ⟨e, x⟩ := keep a1 a2 b1 b2 d1 d2 e1 e2 (by rw [hc]; simp) (fun _ => by rw [if_pos hl]; exact ho)
+        · obtain ⟨e, x⟩ := keep a1 a2 b1 b2 d1 d2 e1 e2 (by rw [hc]; simp) (fun _ => by rw [ite_eq_left hl]; exact ho)
           exact ⟨_, _, x.1, x.2.1, x.2.2, e⟩
-        · obtain ⟨e, x⟩ := keep a2 a1 b2 b1 d2 d1 e2 e1 (by rw [hc]; simp) (fun _ => by rw [if_pos hl]; omega)
+        · obtain ⟨e, x⟩ := keep a2 a1 b2 b1 d2 d1 e2 e1 (by rw [hc]; simp) (fun _ => by rw [ite_eq_left hl]; omega)
           exact ⟨_, _, x.1, x.2.1, x.2.2, (equiv_of_perm (List.Perm.swap c2 c1 [])).trans e⟩
       · by_cases ho : capV C ks2 ≤ capV C ks1
-        · obtain ⟨e, x⟩ := keep a1 a2 b1 b2 d1 d2 e1 e2 (by rw [hc]; simp) (fun _ => by rw [if_neg hl]; exact ho)
+        · obtain ⟨e, x⟩ := keep a1 a2 b1 b2 d1 d2 e1 e2 (by rw [hc]; simp) (fun _ => by rw [ite_eq_right hl]; exact ho)
           exact ⟨_, _, x.1, x.2.1, x.2.2, e⟩
         · have ho' : capV C ks1 ≤ capV C ks2 := (List.le_total _ _).resolve_right ho
-          obtain ⟨e, x⟩ := keep a2 a1 b2 b1 d2 d1 e2 e1 (by rw [hc]; simp) (fun _ => by rw [if_neg hl]; exact ho')
+          obtain ⟨e, x⟩ := keep a2 a1 b2 b1 d2 d1 e2 e1 (by rw [hc]; simp) (fun _ => by rw [ite_eq_right hl]; exact ho')
           exact ⟨_, _, x.1, x.2.1, x.2.2, (equiv_of_perm (List.Perm.swap c2 c1 [])).trans e⟩
     · obtain ⟨e, x⟩ := keep a1 a2 b1 b2 d1 d2 e1 e2 (by rw [hc]; simp) (fun hs => by
         subst hs; have := Shape.cmp_swap s1 s1; rw [hc] at this; simp [Ordering.swap] at this)
@@ -281,7 +281,7 @@ theorem mem_shapesAll : ∀ s : Shape, s ∈ shapesAll s.nl
     have hr := Shape.nl_pos r
     obtain ⟨n, hn⟩ : ∃ n, l.nl + r.nl = n + 1 := ⟨l.nl + r.nl - 1, by omega⟩
     simp only [Shape.nl, hn]
-    rw [shapesAll, if_neg (by omega)]
+    rw [shapesAll, ite_eq_right (by omega)]
     simp only [List.mem_flatMap, List.mem_map]
     refine ⟨⟨l.nl - 1, List.mem_range.mpr (by omega)⟩, List.mem_attach _ _, l, ?_, r, ?_, rfl⟩
     · rw [show l.nl - 1 + 1 = l.nl by omega]; exact mem_shapesAll l

@@ -35,17 +35,17 @@ theorem gShape_spec (t : Tree) (h1 : ¬ Emb T1 t) (h2 : ¬ Emb T2 t) :
     (∀ s x y, gShape t = Sum.inr (s, x, y) → y ≤ x ∧ Equiv t (vee s x y)) := by
   unfold gShape
   by_cases hp : ∃ k, Equiv t (pth k)
-  · rw [dite_cond_eq_true (eq_true hp)]
+  · rw [dite_eq_left_of_eq_true (eq_true hp)]
     refine ⟨fun k e => ?_, fun _ _ _ e => absurd e (by simp)⟩
     have hc := Classical.choose_spec hp
     rw [Sum.inl.inj e] at hc
     exact hc
-  · rw [dite_cond_eq_false (eq_false hp)]
+  · rw [dite_eq_right_of_eq_false (eq_false hp)]
     have hv : ∃ p : Nat × Nat × Nat, p.2.2 ≤ p.2.1 ∧ Equiv t (vee p.1 p.2.1 p.2.2) := by
       rcases lemma1 t h1 h2 with hk | ⟨s, x, y, hxy, he⟩
       · exact absurd hk hp
       · exact ⟨(s, x, y), hxy, he⟩
-    rw [dite_cond_eq_true (eq_true hv)]
+    rw [dite_eq_left_of_eq_true (eq_true hv)]
     refine ⟨fun _ e => absurd e (by simp), fun s x y e => ?_⟩
     have hc := Classical.choose_spec hv
     rw [Sum.inr.inj e] at hc

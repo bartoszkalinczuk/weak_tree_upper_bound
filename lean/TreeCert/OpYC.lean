@@ -18,12 +18,12 @@ theorem sh5_eq (k0 k1 k2 : Nat) :
   unfold sh5
   rw [show [k0, k1, k2, 0, 0] = k0 :: ([k1, k2, 0] ++ [0]) from rfl, build_bin _ _ _ _ _ rfl,
     show [k1, k2, 0] = k1 :: ([k2] ++ [0]) from rfl, build_bin _ _ _ _ _ rfl]
-  simp [build, chainU, chainU_leaf]
+  simp [build, chainU_leaf]
 
 theorem Q3_eq (a b : Nat) : Q3 a b = chainU (a - 1) (node [pth (b - 1), pth 0]) := by
   unfold Q3
   rw [show [a - 1, b - 1, 0] = (a - 1) :: ([b - 1] ++ [0]) from rfl, build_bin _ _ _ _ _ rfl]
-  simp [build, chainU, chainU_leaf]
+  simp [build, chainU_leaf]
 
 theorem pth_le_node2 {k : Nat} {y : Tree} : Emb (pth (k + 1)) (node [pth k, y]) := emb_pth_left (Emb.refl _)
 

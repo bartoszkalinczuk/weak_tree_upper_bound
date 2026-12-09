@@ -151,7 +151,7 @@ def drows (t y : Nat) (r : Option Nat) (Z : Nat) : List Nat := chain (t + 2 * ht
 
 theorem fin_append : ∀ (A B : List (Nat × Option Nat)) (Z : Nat), fin (A ++ B) Z = fin B (fin A Z)
   | [], _, _ => rfl
-  | p :: A, B, Z => fin_append A B _
+  | _p :: A, B, _Z => fin_append A B _
 
 theorem ht_mono (t : Nat) (r : Option Nat) {Z Z' : Nat} (h : Z ≤ Z') : ht t r Z ≤ ht t r Z' := by
   cases r with
@@ -176,7 +176,7 @@ theorem fin_mono : ∀ (L : List (Nat × Option Nat)) {Z Z' : Nat}, Z ≤ Z' →
 
 theorem le_fin : ∀ (L : List (Nat × Option Nat)) (Z : Nat), Z ≤ fin L Z
   | [], _ => Nat.le_refl _
-  | p :: L, Z => Nat.le_trans (le_run _ Z) (le_fin L _)
+  | _p :: L, Z => Nat.le_trans (le_run _ Z) (le_fin L _)
 
 theorem rows_split (t y : Nat) (r : Option Nat) (Z : Nat) (hy : 1 ≤ y)
     (hfull : r = none → y - 1 ≤ ht t r Z) :

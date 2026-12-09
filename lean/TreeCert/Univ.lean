@@ -35,7 +35,7 @@ def valid (u : Univ) : Bool :=
     u.sizeOf i == 1 + (u.kidsOf i).foldl (fun s c => s + u.sizeOf c) 0
 
 def tree (u : Univ) (i : Nat) : Tree :=
-  Tree.node ((u.kidsOf i).toList.map fun c => if h : c < i then u.tree c else Tree.leaf)
+  Tree.node ((u.kidsOf i).toList.map fun c => if _h : c < i then u.tree c else Tree.leaf)
 termination_by i
 
 theorem kids_lt {u : Univ} (hv : u.valid = true) (i : Nat) : ∀ c ∈ (u.kidsOf i).toList, c < i := by
@@ -111,7 +111,7 @@ theorem noDupGo_spec : ∀ (l : List Nat) (seen : Nat), noDupGo l seen = true �
     refine ⟨List.nodup_cons.mpr ⟨?_, hnd⟩, ?_⟩
     · intro hm
       have := hfresh x hm
-      simp [Nat.testBit_or, Nat.testBit_two_pow] at this
+      simp [Nat.testBit_or] at this
     · intro y hy
       simp only [List.mem_cons] at hy
       rcases hy with rfl | hy

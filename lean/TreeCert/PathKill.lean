@@ -543,7 +543,7 @@ theorem step2 (pm : PModel o) (A : Tree → Prop) (s : St) (flag : Bool) (M : Na
     · have hpay := path_pays pm s M v hok hM hvM
       have e2 : phi2 (St.mk [] [] [] (s.extra ++ cutRay pm.pk v ++ pathSurv s v) [] []) false (M + 1) =
           s.extra.length + (v - 1) + (pathSurv s v).length := by
-        simp only [phi2, Bool.false_eq_true, if_false, phi_tokens, List.length_append, length_cutRay]
+        simp only [phi2, Bool.false_eq_true, ite_false, phi_tokens, List.length_append, length_cutRay]
       have e1 : phi2 s true M = 2 * bestVal s.base s.gs (M + s.extra.length) - M := by simp [phi2]
       rw [e2, e1]
       exact hpay
@@ -558,7 +558,7 @@ theorem step2 (pm : PModel o) (A : Tree → Prop) (s : St) (flag : Bool) (M : Na
         · exact Or.inr (hrel'.2 t' ⟨⟨h, hpk'⟩, hne⟩)
       · have hle := phi_le_of_drop hphi
         have := le_bestVal s'.base s'.gs (M + 1 + s'.extra.length)
-        simp only [phi2, if_true]
+        simp only [phi2, ite_true]
         omega
     · have hf' : flag = false := by simpa using hf
       subst hf'

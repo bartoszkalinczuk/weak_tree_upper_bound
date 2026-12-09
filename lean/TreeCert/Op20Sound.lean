@@ -44,7 +44,7 @@ structure WF (P : Prof) : Prop where
   mB : ∀ i j, i ≤ j → j < YY → P.B.getD j INF ≤ P.B.getD i INF
   mD : ∀ i j, i ≤ j → j < YY → P.D.getD j INF ≤ P.D.getD i INF
 
-theorem getD_le_of_all {l : List Nat} {c : Nat} (h : l.all (· ≤ c) = true) (hc : 0 < c) (i : Nat) :
+theorem getD_le_of_all {l : List Nat} {c : Nat} (h : l.all (· ≤ c) = true) (_hc : 0 < c) (i : Nat) :
     l.getD i c ≤ c := by
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   rw [List.getD_eq_getElem?_getD]

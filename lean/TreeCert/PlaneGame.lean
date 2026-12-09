@@ -570,7 +570,7 @@ theorem vmove_bound_pre (P : List Nat) (y : Nat) (hP : ∀ a ∈ P, a ≤ 2 * y)
   have hm := merge_bound _ hB N E (by
     simp only [List.flatMap_cons, List.nil_append]
     exact Nat.le_trans hgain (run_sublist (blocks_sub y hi N _ hZ hfull) N))
-  simp only [List.flatMap_cons, List.nil_append, List.append_nil, run_append] at hm
+  simp only [List.flatMap_cons, List.nil_append, run_append] at hm
   exact hm
 /-! ## Plane moves -/
 
@@ -713,7 +713,7 @@ theorem step_plane (pm : PM o) (A : Tree → Prop) (s : MS) (M : Nat) (hok : s.O
     · intro h2'
       show cutR k 3 y s.r3 = some 0
       rw [h6 h2']
-      unfold cutR; rw [if_pos (by omega)]
+      unfold cutR; rw [ite_eq_left (by omega)]
       simp [cut]
   · -- covering
     have ht' := hrel.1 t' h

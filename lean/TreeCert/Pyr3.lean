@@ -101,18 +101,18 @@ theorem x3_prefix : ∀ {l l' : List Nat}, l.length ≤ 3 → l'.length ≤ 3 �
     unfold xi at h0 h1 h2
     by_cases a : 0 < l.length <;> by_cases b : 1 < l.length <;> by_cases c : 2 < l.length <;>
       by_cases a' : 0 < l'.length <;> by_cases b' : 1 < l'.length <;> by_cases c' : 2 < l'.length <;>
-      simp only [a, b, c, a', b', c', if_true, if_false] at h0 h1 h2 <;> omega
+      simp only [a, b, c, a', b', c', ite_true, ite_false] at h0 h1 h2 <;> omega
   refine ⟨hlen, fun i hi => ?_⟩
   have g := fun (l : List Nat) (hi : i < l.length) => (List.getD_of_lt' (l := l) 0 hi).symm
   rw [g l hi, g l' (by omega)]
   unfold xi at h0 h1 h2
   rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2) with rfl | rfl | rfl
-  · rw [if_pos hi, if_pos (by omega)] at h0; omega
-  · rw [if_pos hi, if_pos (by omega)] at h1; omega
-  · rw [if_pos hi, if_pos (by omega)] at h2; omega
+  · rw [ite_eq_left hi, ite_eq_left (by omega)] at h0; omega
+  · rw [ite_eq_left hi, ite_eq_left (by omega)] at h1; omega
+  · rw [ite_eq_left hi, ite_eq_left (by omega)] at h2; omega
 
 noncomputable def modelS5 (o : List Tree) (hT : brm 1 2 ∈ o) (h2o : sp [0, 0, 0, 0] ∈ o) (t3 : List Nat)
-    (h3 : sp t3 ∈ o) (hs3 : t3.Pairwise (· ≥ ·)) (hl3 : t3.length ≤ 3) (hU : 1 ≤ xi t3 0) : Model o :=
+    (h3 : sp t3 ∈ o) (_hs3 : t3.Pairwise (· ≥ ·)) (hl3 : t3.length ≤ 3) (hU : 1 ≤ xi t3 0) : Model o :=
   have le3 : ∀ t, Alive o t → (sleg t).length ≤ 3 := fun t ht => Classical.byContradiction fun hn => by
     obtain ⟨j, hj, hlt⟩ := not_dom_sp hT ht h2o (by simp; omega)
     simp only [List.length_cons, List.length_nil] at hj

@@ -181,7 +181,7 @@ theorem SB.FB_preR (s : SB) (hR : s.R = true) (Z : Nat) :
 
 /-! ## Moves inside a strip -/
 
-theorem stepB_A (A : Tree → Prop) (s : SB) (M : Nat) (hM : 7 ≤ M) (hok : s.Ok (M + s.extra.length))
+theorem stepB_A (A : Tree → Prop) (s : SB) (M : Nat) (_hM : 7 ≤ M) (hok : s.Ok (M + s.extra.length))
     (hrel : RelB A s) (t : Tree) (ht : A t) (hsz : t.size ≤ M) (h3 : (k20.pt t).1 = 3)
     (hya : (k20.pt t).2.2 ≤ s.a) :
     ∃ s' : SB, s'.Ok (M + 1 + s'.extra.length) ∧ RelB (fun t' => A t' ∧ ¬ Emb t t') s' ∧
@@ -221,7 +221,7 @@ theorem stepB_A (A : Tree → Prop) (s : SB) (M : Nat) (hM : 7 ≤ M) (hok : s.O
     refine Nat.le_trans (SB.FB_mono _ ?_) (SB.FB_preA s (s.a + 1 - y) (by omega) N)
     rw [Nat.mul_comm] at hq; omega
 
-theorem stepB_B (A : Tree → Prop) (s : SB) (M : Nat) (hM : 7 ≤ M) (hok : s.Ok (M + s.extra.length))
+theorem stepB_B (A : Tree → Prop) (s : SB) (M : Nat) (_hM : 7 ≤ M) (hok : s.Ok (M + s.extra.length))
     (hrel : RelB A s) (t : Tree) (ht : A t) (hsz : t.size ≤ M) (h3 : (k20.pt t).1 = 3)
     (hpb : (k20.pt t).2.1 ≤ s.b) :
     ∃ s' : SB, s'.Ok (M + 1 + s'.extra.length) ∧ RelB (fun t' => A t' ∧ ¬ Emb t t') s' ∧

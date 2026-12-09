@@ -123,17 +123,17 @@ theorem bShape_spec (t : Tree) (h : ¬ Emb Tb t) :
     (∀ s k, bShape t = Sum.inr (s, k) → 2 ≤ k ∧ Equiv t (brm s k)) := by
   unfold bShape
   by_cases hp : ∃ k, Equiv t (pth k)
-  · rw [dite_cond_eq_true (eq_true hp)]
+  · rw [dite_eq_left_of_eq_true (eq_true hp)]
     refine ⟨fun k e => ?_, fun _ _ e => absurd e (by simp)⟩
     have hc := Classical.choose_spec hp
     rw [Sum.inl.inj e] at hc
     exact hc
-  · rw [dite_cond_eq_false (eq_false hp)]
+  · rw [dite_eq_right_of_eq_false (eq_false hp)]
     have hv : ∃ p : Nat × Nat, 2 ≤ p.2 ∧ Equiv t (brm p.1 p.2) := by
       rcases broom_shape t h with hk | ⟨s, k, hk, he⟩
       · exact absurd hk hp
       · exact ⟨(s, k), hk, he⟩
-    rw [dite_cond_eq_true (eq_true hv)]
+    rw [dite_eq_left_of_eq_true (eq_true hv)]
     refine ⟨fun _ e => absurd e (by simp), fun s k e => ?_⟩
     have hc := Classical.choose_spec hv
     rw [Sum.inr.inj e] at hc

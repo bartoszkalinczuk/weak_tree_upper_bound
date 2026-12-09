@@ -272,9 +272,9 @@ noncomputable def skelPModel (o : List Tree) (hT : T1s ∈ o) (C L : Nat) (hL : 
         show Emb (pth (killLen (if b.isTri then (⟨.tri, b.off⟩ : FSpec) else ⟨.quad, b.off⟩).kind
           (k, ks.getD i 0 + 1, ks.getD j 0 + 1))) (build s ks)
         by_cases htri : b.isTri = true
-        · rw [if_pos htri]
+        · rw [ite_eq_left htri]
           exact emb_pth_build s ks h.len hs i (hok i (by simp)).1
-        · rw [if_neg htri]
+        · rw [ite_eq_right htri]
           have hi0 : i = 0 := by simpa using hqd htri rfl
           subst hi0
           have hj : j ≠ 0 := fun e => by subst e; simp at hnd

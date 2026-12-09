@@ -213,7 +213,7 @@ def Ok (s : TS) (N : Nat) : Prop :=
 theorem le_Zof (s : TS) {N : Nat} (hN : 4 ≤ N) : N ≤ s.Zof N := by
   unfold Zof; split <;> omega
 
-theorem le_F (s : TS) {N : Nat} (hN : 4 ≤ N) : s.Zof N ≤ s.F N := by
+theorem le_F (s : TS) {N : Nat} (_hN : 4 ≤ N) : s.Zof N ≤ s.F N := by
   unfold F
   have := le_fin s.pl (s.Zof N)
   split <;> omega
@@ -665,7 +665,7 @@ theorem step15_plane (A : Tree → Prop) (s : TS) (M : Nat) (hM : 7 ≤ M) (hok 
     -- the killer tokens are the first points of row 1
     have hT2 : κ2 ≤ T2.length ∧ ∀ p ∈ T2.take κ2, isK p := by
       by_cases hc : y = 1 ∧ 2 ≤ x ∧ 1 ≤ nT x 1 s.r2
-      · rw [if_pos hc] at hκ2
+      · rw [ite_eq_left hc] at hκ2
         obtain ⟨rfl, hx2, hn⟩ := hc
         subst hκ2
         refine ⟨?_, fun p hp => ?_⟩
@@ -675,7 +675,7 @@ theorem step15_plane (A : Tree → Prop) (s : TS) (M : Nat) (hM : 7 ≤ M) (hok 
           obtain ⟨i, hi, rfl⟩ := mem_take_range hp
           obtain rfl : i = 0 := by omega
           exact Or.inr (Or.inr rfl)
-      · rw [if_neg hc] at hκ2; subst hκ2; simp
+      · rw [ite_eq_right hc] at hκ2; subst hκ2; simp
     have hT1 : k = 1 → κ1 ≤ T1.length ∧ ∀ p ∈ T1.take κ1, isK p := by
       intro hk1'
       by_cases hc : y = 1
@@ -707,8 +707,8 @@ theorem step15_plane (A : Tree → Prop) (s : TS) (M : Nat) (hM : 7 ≤ M) (hok 
       rcases hp with hp | hp
       · exact hT2.2 p hp
       · by_cases hk1' : k = 1
-        · rw [if_pos hk1'] at hp; exact (hT1 hk1').2 p hp
-        · rw [if_neg hk1'] at hp; simp at hp
+        · rw [ite_eq_left hk1'] at hp; exact (hT1 hk1').2 p hp
+        · rw [ite_eq_right hk1'] at hp; simp at hp
     have hsplit : ∀ p ∈ Tall, p ∈ ord ∨ p ∈ kil := by
       intro p hp
       simp only [Tall, List.mem_append] at hp
@@ -718,12 +718,12 @@ theorem step15_plane (A : Tree → Prop) (s : TS) (M : Nat) (hM : 7 ≤ M) (hok 
         · exact Or.inr (List.mem_append_left _ h')
         · exact Or.inl (List.mem_append_left _ h')
       · by_cases hk1' : k = 1
-        · rw [if_pos hk1'] at hp
+        · rw [ite_eq_left hk1'] at hp
           rw [← List.take_append_drop κ1 T1, List.mem_append] at hp
           rcases hp with h' | h'
-          · exact Or.inr (List.mem_append_right _ (by rw [if_pos hk1']; exact h'))
-          · exact Or.inl (List.mem_append_right _ (by rw [if_pos hk1']; exact h'))
-        · rw [if_neg hk1'] at hp; simp at hp
+          · exact Or.inr (List.mem_append_right _ (by rw [ite_eq_left hk1']; exact h'))
+          · exact Or.inl (List.mem_append_right _ (by rw [ite_eq_left hk1']; exact h'))
+        · rw [ite_eq_right hk1'] at hp; simp at hp
     refine ⟨⟨cutR k 1 y s.r1, cutR k 2 y s.r2, true, s.paths, s.extra ++ ord, s.kx ++ kil⟩, ?_,
       ⟨fun t' h => hrel.1 t' h.1, fun t' ⟨h, hne⟩ => ?_⟩, ?_⟩
     · have := hSOK (M + 1 + (s.extra ++ ord).length) (by simp only [List.length_append]; omega)
@@ -768,14 +768,14 @@ theorem step15_plane (A : Tree → Prop) (s : TS) (M : Nat) (hM : 7 ≤ M) (hok 
             simp only [show ¬ (2 = 1) by decide, ite_false]; omega
         · have p2 := tok_P0 (x := x) (x' := x') (y := 1) (by omega) s.r2
           have hn := nT_pos (x := x) (by simpa using halk) (Or.inl (by have := hxk.2; omega))
-          rw [if_pos ⟨rfl, by have := hxk.2; omega, hn⟩] at hκ2
+          rw [ite_eq_left ⟨rfl, by have := hxk.2; omega, hn⟩] at hκ2
           simp only [show ¬ (2 = 1) by decide, ite_false]; omega
         · have p1 := tok_Pm (x := x) (x' := x') (y := 1) (by omega) s.r1
           have p2 := tok_Pm (x := x) (x' := x') (y := 1) (by omega) s.r2
           rw [show κ1 = 2 by simp [hκ1]]
           simp only [ite_true]
           by_cases hc : 1 ≤ nT x 1 s.r2
-          · rw [if_pos ⟨rfl, by have := hxk.1; omega, hc⟩] at hκ2; omega
+          · rw [ite_eq_left ⟨rfl, by have := hxk.1; omega, hc⟩] at hκ2; omega
           · have : tok x 1 s.r2 = 0 := by rw [tok_eq, show nT x 1 s.r2 = 0 by omega]; rfl
             omega
       have hv := hvm Z (1 + (tok x' y s.r2 + (if k = 1 then tok x' y s.r1 else 0))) hZN (by omega)

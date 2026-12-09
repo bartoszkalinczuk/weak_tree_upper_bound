@@ -237,12 +237,12 @@ noncomputable def modelS3 (o : List Tree) (hT : brm 1 2 ∈ o) (h2o : sp [2, 0] 
         · have hsl := sum_le_length_of_le1 hP
           simp only [List.length_cons] at hsl
           by_cases h0 : (a :: b :: rest).sum = 0
-          · rw [show hptH4 (a :: b :: rest) = (2, rest.length + 2, 0) by rw [hptH4, if_pos h0]]
+          · rw [show hptH4 (a :: b :: rest) = (2, rest.length + 2, 0) by rw [hptH4, ite_eq_left h0]]
             show InFam ⟨.ray, 1⟩ (2, rest.length + 2, 0) (1 + (a :: b :: rest).length + (a :: b :: rest).sum)
             refine ⟨by simp, rfl, ?_⟩
             simp only [List.length_cons, h0]; omega
           · rw [show hptH4 (a :: b :: rest) = (0, rest.length + 2, (a :: b :: rest).sum) by
-              rw [hptH4, if_neg h0]]
+              rw [hptH4, ite_eq_right h0]]
             show 1 ≤ (a :: b :: rest).sum ∧ (a :: b :: rest).sum ≤ rest.length + 2 ∧
               1 + (a :: b :: rest).length + (a :: b :: rest).sum = 1 + (rest.length + 2) + (a :: b :: rest).sum
             simp only [List.length_cons]

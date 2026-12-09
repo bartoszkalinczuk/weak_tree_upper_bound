@@ -150,7 +150,7 @@ theorem opening_reduction (seq : List Tree) (h : Bad 3 seq) (h3 : 3 ≤ seq.leng
     · exact absurd ((decEmb_iff _ _).mp e) e12
   have hs1 : seq[1].size ≤ 5 := by omega
   have hs2 : seq[2].size ≤ 6 := by omega
-  simp only [hs1, hs2, d01, d02, d12, decide_true, Bool.true_and, Bool.not_false, Bool.and_true,
+  simp only [hs1, hs2, d01, d02, d12, decide_true, Bool.not_false, Bool.and_true,
     Bool.not_true, Bool.false_or, List.any_eq_true] at this
   obtain ⟨o, ho, hd⟩ := this
   refine ⟨o, ho, fun x hx => ?_⟩

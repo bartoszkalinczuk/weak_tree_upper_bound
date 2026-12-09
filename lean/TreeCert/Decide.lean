@@ -79,7 +79,7 @@ decreasing_by
   · have h1 := List.sizeOf_lt_of_mem (List.get_mem as i)
     have h2 := List.sizeOf_lt_of_mem (List.get_mem bs ⟨_, h⟩)
     simp_wf
-    simp only [Tree.node.sizeOf_spec, List.get_eq_getElem, List.getD_eq_getElem?_getD] at *
+    simp only [List.get_eq_getElem, List.getD_eq_getElem?_getD] at *
     omega
 
 theorem decEmb_iff : ∀ (a b : Tree), decEmb a b = true ↔ Emb a b
@@ -109,7 +109,7 @@ theorem decEmb_iff : ∀ (a b : Tree), decEmb a b = true ↔ Emb a b
           · exact absurd hij.symm (List.Pairwise.rel_getElem_of_lt hj hi hnd c)
         · intro i
           have hi := h i (List.mem_finRange i)
-          rw [dite_cond_eq_true (eq_true (hbound i))] at hi
+          rw [dite_eq_left_of_eq_true (eq_true (hbound i))] at hi
           have := List.sizeOf_lt_of_mem (List.get_mem as i)
           have := List.sizeOf_lt_of_mem (List.get_mem bs ⟨_, hbound i⟩)
           exact (decEmb_iff _ _).mp hi
@@ -133,7 +133,7 @@ theorem decEmb_iff : ∀ (a b : Tree), decEmb a b = true ↔ Emb a b
             rw [List.getD_of_lt' _ (by simp)]
             simp
           have hb : (List.ofFn fun i => (f i).val).getD i 0 < bs.length := by rw [hg]; exact (f i).isLt
-          rw [dite_cond_eq_true (eq_true hb)]
+          rw [dite_eq_left_of_eq_true (eq_true hb)]
           have := List.sizeOf_lt_of_mem (List.get_mem as i)
           have := List.sizeOf_lt_of_mem (List.get_mem bs (f i))
           have e : (⟨_, hb⟩ : Fin bs.length) = f i := Fin.ext hg
@@ -143,7 +143,7 @@ termination_by a b => sizeOf a + sizeOf b
 decreasing_by
   all_goals
     simp_wf
-    try simp only [Tree.node.sizeOf_spec, List.get_eq_getElem, List.getD_eq_getElem?_getD] at *
+    try simp only [List.get_eq_getElem, List.getD_eq_getElem?_getD] at *
     omega
 
 /-- Inf-embedding is transitive. -/
