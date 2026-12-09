@@ -44,7 +44,7 @@ moves) lets plane 1 or F3 be played after much larger families and the bound exp
 Theorem-A-style potential in which plane-1 rows progressively cut F3 (F3 behaves like two copies of
 a plane-2 triangle sitting above plane 1).
 
-### Progress on the open opening (proofs/last_*.py)
+### Progress on the last opening (proofs/last_*.py)
 * `last_opening.py`: exact parameter model (paths, V(1;x,y), F3, F4, ray), equal to the real
   embedding order on all 319 remaining trees up to size 20.
 * `last_stageB.py`: bound after plane 1's first move (higher strips A/B/F4/ray cut row by row by
@@ -69,3 +69,12 @@ a path P(a) before plane 1 (a <= 66) leaves only trees of depth < a, fewer than 
 plane-1 move the total is at most 3 + 58 + 66 + 66.
 Stage B's Bellman inequality: proofs/last_stageB.md (move by move, inequalities in
 check_last_stageB.py), plus the brute-force scan of 78,312 moves.
+
+**Correction (Lean formalisation).** The coarse merge above does not terminate on its own: unions of
+positions with the same key keep F3 columns alive, so the tracked levels never become empty, and the
+"at most 58 trees" really comes from the exhaustive search of `last_stageA.py`. Merging only positions
+whose F3 profile and ray bound agree exactly (F4 rows merged by maximum) terminates: 60 levels, the last
+empty, so stage A has at most 58 trees without appeal to the GPU search. The Lean proof (`TreeCert/Op20*.lean`)
+uses this merge, checks every level by `native_decide`, and bounds the stage-B potential at every
+first plane-1 move (taking the longest admissible leg, whose survivors contain those of any shorter one).
+All 97 openings are now proved in Lean (`tree3_upper`, see WRITEUP.md).
